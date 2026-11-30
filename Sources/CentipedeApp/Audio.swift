@@ -98,7 +98,7 @@ final class AudioEngine {
             try engine.start()
             running = true
         } catch {
-            NSLog("Blightwyrm: audio unavailable: \(error)")
+            NSLog("Centipede: audio unavailable: \(error)")
         }
     }
 
@@ -501,7 +501,7 @@ struct Song {
         return (octave + 1) * 12 + semis
     }
 
-    // An original theme for BLIGHTWYRM: a creeping B-minor waltz-time crawl that breaks into a gallop.
+    // An original theme for CENTIPEDE: a creeping B-minor waltz-time crawl that breaks into a gallop.
     static let title: Song = {
         let lead = """
         B4 - - D5 F#5 - E5 - D5 - C#5 - B4 - - - | G5 - - F#5 E5 - D5 - E5 - F#5 - - - - - |

@@ -1,7 +1,7 @@
 import AppKit
 import CoreHaptics
 import GameController
-import BlightwyrmCore
+import CentipedeCore
 import simd
 
 enum InputDevice {

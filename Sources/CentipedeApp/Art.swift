@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import CoreText
 
-/// Original sprite art for BLIGHTWYRM, drawn procedurally so it stays crisp at any resolution.
+/// Original sprite art for CENTIPEDE, drawn procedurally so it stays crisp at any resolution.
 /// Every design is drawn in its own design space (y up) and scaled into the atlas cell.
 enum Art {
     typealias Add = (_ name: String, _ w: Int, _ h: Int, _ design: CGSize?, _ draw: @escaping (CGContext) -> Void) -> Void
@@ -342,7 +342,7 @@ enum Art {
         }
     }
 
-    // MARK: The Blightwyrm — armoured larva, drawn facing right (+x)
+    // MARK: The Centipede — armoured larva, drawn facing right (+x)
 
     static func drawWyrmHead(_ ctx: CGContext) {
         // Mandibles
@@ -600,16 +600,18 @@ enum Art {
 
     static func drawLogo(_ ctx: CGContext) {
         let font = CTFontCreateWithName("AvenirNextCondensed-Heavy" as CFString, 200, nil)
-        let attr = NSAttributedString(string: "BLIGHTWYRM", attributes: [
+        let attr = NSAttributedString(string: "CENTIPEDE", attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTKernAttributeName as String): 12
+            NSAttributedString.Key(kCTKernAttributeName as String): 14
         ])
         let line = CTLineCreateWithAttributedString(attr)
         let w = CTLineGetTypographicBounds(line, nil, nil, nil)
-        let origin = CGPoint(x: (1200 - CGFloat(w)) / 2 + 6, y: 66)
+        let origin = CGPoint(x: (1200 - CGFloat(w)) / 2 + 7, y: 66)
         // Creeping tendrils beneath the letters
-        for k in 0..<7 {
-            let x0 = 120 + CGFloat(k) * 160
+        let tendrilCount = 7
+        let span = max(CGFloat(w) - 70, 100)
+        for k in 0..<tendrilCount {
+            let x0 = origin.x + CGFloat(k) * (span / CGFloat(tendrilCount - 1))
             let v = CGMutablePath()
             v.move(to: CGPoint(x: x0, y: 70))
             v.addCurve(to: CGPoint(x: x0 + 70, y: 20), control1: CGPoint(x: x0 + 10, y: 30), control2: CGPoint(x: x0 + 60, y: 60))

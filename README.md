@@ -1,11 +1,11 @@
-# BLIGHTWYRM
+# CENTIPEDE
 
 An original night-garden shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters of the
 early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural forest-floor
 backdrop with moving lantern light, particle effects, haptics and full controller support.
 
-You are **Lumen**, a lantern-beetle sentinel. A **Blightwyrm**, an armoured larva chain, crawls down through a
-field of glowing spore pods towards your patrol zone. Every hit on a body plate splits the wyrm, and every split
+You are **Lumen**, a lantern-beetle sentinel. An armoured larva chain crawls down through a
+field of glowing spore pods towards your patrol zone. Every hit on a body plate splits the chain, and every split
 plants a new pod where the plate fell.
 
 ![Title](docs/00_title.png)
@@ -40,7 +40,7 @@ plants a new pod where the plate fell.
 - **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays
   thorn shots, the wyrm's rising crawl, pod bursts, healing chimes, a stiltmite hum, a blightmoth warble, an
   original title theme and jingles.
-- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Blightwyrm/highscores.json`.
+- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Centipede/highscores.json`.
 
 ## Controls
 
@@ -52,13 +52,22 @@ plants a new pod where the plate fell.
 
 Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
+## Installing a release
+
+1. Download `Centipede-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Centipede** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
+
 ## Building and running
 
 Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Blightwyrm.app
+open Centipede.app
 ```
 
 Run the tests (pod erosion, splitting, chain multiplier, blight plunges, sporedrops, stiltmite scoring,
@@ -71,28 +80,28 @@ swift test
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/BlightwyrmApp --snapshot snapshots
+.build/release/CentipedeApp --snapshot snapshots
 ```
 
 Make release packages (DMG, zip, checksums in `dist/`):
 
 ```zsh
-./package_release.sh 1.0
+./package_release.sh 1.1
 ```
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `Sources/BlightwyrmCore/GameEngine.swift` | Grid, wyrm movement and splitting, creatures, scoring, waves, healing |
-| `Sources/BlightwyrmCore/GardenPalettes.swift` | The eight wave palettes |
-| `Sources/BlightwyrmApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the forest-floor shader |
-| `Sources/BlightwyrmApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
-| `Sources/BlightwyrmApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles |
-| `Sources/BlightwyrmApp/Audio.swift` | Chip synthesiser and music |
-| `Sources/BlightwyrmApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+| `Sources/CentipedeCore/GameEngine.swift` | Grid, wyrm movement and splitting, creatures, scoring, waves, healing |
+| `Sources/CentipedeCore/GardenPalettes.swift` | The eight wave palettes |
+| `Sources/CentipedeApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the forest-floor shader |
+| `Sources/CentipedeApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
+| `Sources/CentipedeApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles |
+| `Sources/CentipedeApp/Audio.swift` | Chip synthesiser and music |
+| `Sources/CentipedeApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
 
 ## History
 
-v1.0 of this repository was a recreation of an arcade game. v2.0 reworks it into BLIGHTWYRM. The grid
-engine is kept, but the name, cast, art, palettes, scoring, sound and music are all new.
+v1.0 of this repository was the initial edition. v1.1 reworks the night-garden art, Metal forest-floor lighting,
+palettes, scoring, sound and music while keeping the grid engine.

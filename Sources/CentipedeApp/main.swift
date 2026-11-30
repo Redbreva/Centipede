@@ -1,6 +1,6 @@
 import AppKit
 import MetalKit
-import BlightwyrmCore
+import CentipedeCore
 
 /// The Metal view: forwards keyboard, mouse and trackpad events to the input manager.
 final class GameView: MTKView {
@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let device = MTLCreateSystemDefaultDevice(), let r = Renderer(device: device) else {
             let alert = NSAlert()
-            alert.messageText = "BLIGHTWYRM needs a Metal graphics device."
+            alert.messageText = "CENTIPEDE needs a Metal graphics device."
             alert.runModal()
             NSApp.terminate(nil)
             return
@@ -90,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
         let rect = NSRect(x: screen.midX - w / 2, y: screen.midY - h / 2, width: w, height: h)
         window = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered,
                           defer: false)
-        window.title = "BLIGHTWYRM"
+        window.title = "CENTIPEDE"
         window.collectionBehavior = [.fullScreenPrimary]
         window.contentMinSize = NSSize(width: 800, height: 500)
         window.backgroundColor = .black
@@ -126,11 +126,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
         let appItem = NSMenuItem()
         main.addItem(appItem)
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About BLIGHTWYRM", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "About CENTIPEDE", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide BLIGHTWYRM", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Hide CENTIPEDE", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit BLIGHTWYRM", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit CENTIPEDE", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let viewItem = NSMenuItem()

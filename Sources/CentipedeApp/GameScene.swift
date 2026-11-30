@@ -1,6 +1,6 @@
 import AppKit
 import simd
-import BlightwyrmCore
+import CentipedeCore
 
 protocol GameSceneHost: AnyObject {
     func toggleFullscreen()

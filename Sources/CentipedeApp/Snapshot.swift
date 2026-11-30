@@ -1,10 +1,10 @@
 import AppKit
 import ImageIO
 import Metal
-import BlightwyrmCore
+import CentipedeCore
 import UniformTypeIdentifiers
 
-/// Renders staged scenes to PNG files without opening a window (`BlightwyrmApp --snapshot <dir>`).
+/// Renders staged scenes to PNG files without opening a window (`CentipedeApp --snapshot <dir>`).
 enum Snapshot {
     static func run(outputDirectory: String) {
         guard let device = MTLCreateSystemDefaultDevice(), let renderer = Renderer(device: device) else {

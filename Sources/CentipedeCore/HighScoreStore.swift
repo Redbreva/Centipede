@@ -44,7 +44,7 @@ public final class HighScoreStore {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSTemporaryDirectory())
             self.fileURL = appSupport
-                .appendingPathComponent("Blightwyrm", isDirectory: true)
+                .appendingPathComponent("Centipede", isDirectory: true)
                 .appendingPathComponent("highscores.json")
         }
         self.entries = Self.defaultEntries

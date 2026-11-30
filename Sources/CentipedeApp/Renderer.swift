@@ -1,7 +1,7 @@
 import Metal
 import MetalKit
 import simd
-import BlightwyrmCore
+import CentipedeCore
 
 /// One sprite quad. `color` is premultiplied; alpha 0 gives additive blending.
 struct SpriteInstance {
@@ -113,7 +113,7 @@ final class Renderer {
         do {
             try buildPipelines()
         } catch {
-            NSLog("Blightwyrm: shader build failed: \(error)")
+            NSLog("Centipede: shader build failed: \(error)")
             return nil
         }
         atlasTexture = makeAtlasTexture()

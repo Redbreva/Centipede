@@ -1,7 +1,7 @@
 import XCTest
-@testable import BlightwyrmCore
+@testable import CentipedeCore
 
-final class BlightwyrmTests: XCTestCase {
+final class CentipedeTests: XCTestCase {
 
     private func makeTempStore() -> (HighScoreStore, URL) {
         let dir = FileManager.default.temporaryDirectory

@@ -1,6 +1,6 @@
 import Foundation
 import simd
-import BlightwyrmCore
+import CentipedeCore
 
 struct Particle {
     var p: SIMD2<Float>

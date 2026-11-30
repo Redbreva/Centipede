@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds Blightwyrm.app (release) next to this script.
+# Builds Centipede.app (release) next to this script.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -8,23 +8,23 @@ BUILD_FLAGS=(${=SWIFT_BUILD_FLAGS:-})
 swift build -c release "${BUILD_FLAGS[@]}"
 
 BIN_DIR="$(swift build -c release --show-bin-path "${BUILD_FLAGS[@]}")"
-BIN_PATH="$BIN_DIR/BlightwyrmApp"
+BIN_PATH="$BIN_DIR/CentipedeApp"
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "Release binary not found at $BIN_PATH" >&2
     exit 1
 fi
 
-APP_NAME="Blightwyrm.app"
-VERSION="2.0.0"
+APP_NAME="Centipede.app"
+VERSION="1.1.0"
 BUILD_NUM="2"
 
 WORK="$(mktemp -d)"
 APP="$WORK/$APP_NAME"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp "$BIN_PATH" "$APP/Contents/MacOS/BlightwyrmApp"
-chmod +x "$APP/Contents/MacOS/BlightwyrmApp"
+cp "$BIN_PATH" "$APP/Contents/MacOS/CentipedeApp"
+chmod +x "$APP/Contents/MacOS/CentipedeApp"
 
 mkdir -p assets
 if [[ ! -f "assets/AppIcon.png" ]]; then
@@ -49,15 +49,15 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key>
-    <string>BlightwyrmApp</string>
+    <string>CentipedeApp</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>uk.co.redbreva.blightwyrm</string>
+    <string>uk.co.redbreva.centipede</string>
     <key>CFBundleDisplayName</key>
-    <string>Blightwyrm</string>
+    <string>Centipede</string>
     <key>CFBundleName</key>
-    <string>Blightwyrm</string>
+    <string>Centipede</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
