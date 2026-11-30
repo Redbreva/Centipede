@@ -2,29 +2,29 @@
 import PackageDescription
 
 let package = Package(
-    name: "Centipede",
+    name: "Blightwyrm",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(
-            name: "CentipedeCore",
-            targets: ["CentipedeCore"]
+            name: "BlightwyrmCore",
+            targets: ["BlightwyrmCore"]
         ),
         .executable(
-            name: "CentipedeApp",
-            targets: ["CentipedeApp"]
+            name: "BlightwyrmApp",
+            targets: ["BlightwyrmApp"]
         )
     ],
     targets: [
         .target(
-            name: "CentipedeCore",
-            path: "Sources/CentipedeCore"
+            name: "BlightwyrmCore",
+            path: "Sources/BlightwyrmCore"
         ),
         .executableTarget(
-            name: "CentipedeApp",
-            dependencies: ["CentipedeCore"],
-            path: "Sources/CentipedeApp",
+            name: "BlightwyrmApp",
+            dependencies: ["BlightwyrmCore"],
+            path: "Sources/BlightwyrmApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Metal"),
@@ -35,9 +35,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "CentipedeCoreTests",
-            dependencies: ["CentipedeCore"],
-            path: "Tests/CentipedeCoreTests"
+            name: "BlightwyrmCoreTests",
+            dependencies: ["BlightwyrmCore"],
+            path: "Tests/BlightwyrmCoreTests"
         )
     ]
 )

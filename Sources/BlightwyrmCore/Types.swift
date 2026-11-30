@@ -117,31 +117,6 @@ public struct ColorRGBA: Equatable, Sendable {
     public static let white = ColorRGBA(r: 1, g: 1, b: 1, a: 1)
 }
 
-public enum DisplayMode: Int, CaseIterable, Codable, Sendable {
-    case phosphorHD = 0
-    case arcadeCRT = 1
-    case pureCrisp = 2
-
-    public var title: String {
-        switch self {
-        case .phosphorHD: return "Phosphor HD"
-        case .arcadeCRT: return "Arcade CRT"
-        case .pureCrisp: return "Pure Crisp"
-        }
-    }
-
-    public func next() -> DisplayMode {
-        let all = DisplayMode.allCases
-        return all[(rawValue + 1) % all.count]
-    }
-}
-
-public enum InputGlyphStyle: Int, Equatable, Sendable {
-    case keyboardMouse = 0
-    case playStation = 1
-    case xbox = 2
-}
-
 public struct HighScoreEntryState: Equatable, Sendable {
     public static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ")
     public var letters: [Int] = [0, 0, 0]
@@ -163,26 +138,26 @@ public enum GamePhase: Equatable, Sendable {
     case title
     case playing
     case playerHit(timer: Double)
-    case regeneratingMushrooms(timer: Double)
+    case regeneratingPods(timer: Double)
     case waveTransition(timer: Double)
     case highScoreEntry(HighScoreEntryState)
     case gameOver
 }
 
 public enum GameSoundEvent: Equatable, Sendable {
-    case dartFire(x: Float)
-    case mushroomHit(x: Float)
-    case mushroomDestroyed(x: Float)
-    case centipedeHit(isHead: Bool, x: Float)
-    case fleaHit(x: Float)
-    case fleaKilled(x: Float)
-    case spiderKilled(points: Int, x: Float)
-    case scorpionKilled(x: Float)
+    case thornFire(x: Float)
+    case podHit(x: Float)
+    case podDestroyed(x: Float)
+    case wyrmHit(isHead: Bool, x: Float)
+    case sporedropHit(x: Float)
+    case sporedropKilled(x: Float)
+    case stiltmiteKilled(points: Int, x: Float)
+    case blightmothKilled(x: Float)
     case playerDeath(x: Float)
-    case mushroomRegen(step: Int)
+    case podRegen(step: Int)
     case extraLife
     case waveClear
-    case centipedeStep(pitch: Float)
+    case wyrmStep(pitch: Float)
 }
 
 public enum HapticEvent: Equatable, Sendable {

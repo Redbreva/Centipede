@@ -1,4 +1,5 @@
 #!/bin/zsh
+# Builds Blightwyrm.app (release) next to this script.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -7,27 +8,27 @@ BUILD_FLAGS=(${=SWIFT_BUILD_FLAGS:-})
 swift build -c release "${BUILD_FLAGS[@]}"
 
 BIN_DIR="$(swift build -c release --show-bin-path "${BUILD_FLAGS[@]}")"
-BIN_PATH="$BIN_DIR/CentipedeApp"
+BIN_PATH="$BIN_DIR/BlightwyrmApp"
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "Release binary not found at $BIN_PATH" >&2
     exit 1
 fi
 
-APP_NAME="Centipede.app"
-VERSION="1.0.0"
-BUILD_NUM="1"
+APP_NAME="Blightwyrm.app"
+VERSION="2.0.0"
+BUILD_NUM="2"
 
 WORK="$(mktemp -d)"
 APP="$WORK/$APP_NAME"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp "$BIN_PATH" "$APP/Contents/MacOS/CentipedeApp"
-chmod +x "$APP/Contents/MacOS/CentipedeApp"
+cp "$BIN_PATH" "$APP/Contents/MacOS/BlightwyrmApp"
+chmod +x "$APP/Contents/MacOS/BlightwyrmApp"
 
 mkdir -p assets
 if [[ ! -f "assets/AppIcon.png" ]]; then
-    swift tools/generate_icon.swift "assets/AppIcon.png"
+    "$BIN_PATH" --icon "assets/AppIcon.png"
 fi
 
 if [[ ! -f "assets/AppIcon.icns" || "assets/AppIcon.png" -nt "assets/AppIcon.icns" ]]; then
@@ -48,15 +49,15 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key>
-    <string>CentipedeApp</string>
+    <string>BlightwyrmApp</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>uk.co.redbreva.centipede</string>
+    <string>uk.co.redbreva.blightwyrm</string>
     <key>CFBundleDisplayName</key>
-    <string>Centipede</string>
+    <string>Blightwyrm</string>
     <key>CFBundleName</key>
-    <string>Centipede</string>
+    <string>Blightwyrm</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -69,6 +70,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>public.app-category.arcade-games</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>An original night-garden shooter in the classic 8-bit style.</string>
     <key>GCSupportedGameControllers</key>
     <array>
         <dict>

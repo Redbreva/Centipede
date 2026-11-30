@@ -20,14 +20,14 @@ public final class HighScoreStore {
     public static let maxEntries = 8
 
     public static let defaultEntries: [HighScoreEntry] = [
-        HighScoreEntry(initials: "EDL", score: 22_400, wave: 8),
-        HighScoreEntry(initials: "DON", score: 18_250, wave: 7),
-        HighScoreEntry(initials: "ATA", score: 15_600, wave: 6),
-        HighScoreEntry(initials: "BUG", score: 12_900, wave: 5),
-        HighScoreEntry(initials: "ZAP", score: 9_800, wave: 4),
-        HighScoreEntry(initials: "SPD", score: 7_400, wave: 3),
-        HighScoreEntry(initials: "SCR", score: 5_100, wave: 2),
-        HighScoreEntry(initials: "ARC", score: 3_200, wave: 1)
+        HighScoreEntry(initials: "LUX", score: 26_000, wave: 8),
+        HighScoreEntry(initials: "MOS", score: 21_500, wave: 7),
+        HighScoreEntry(initials: "FEN", score: 17_000, wave: 6),
+        HighScoreEntry(initials: "IVY", score: 13_500, wave: 5),
+        HighScoreEntry(initials: "ROO", score: 10_000, wave: 4),
+        HighScoreEntry(initials: "BRY", score: 7_500, wave: 3),
+        HighScoreEntry(initials: "ASH", score: 5_000, wave: 2),
+        HighScoreEntry(initials: "OAK", score: 2_500, wave: 1)
     ]
 
     public let fileURL: URL
@@ -44,7 +44,7 @@ public final class HighScoreStore {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSTemporaryDirectory())
             self.fileURL = appSupport
-                .appendingPathComponent("Centipede", isDirectory: true)
+                .appendingPathComponent("Blightwyrm", isDirectory: true)
                 .appendingPathComponent("highscores.json")
         }
         self.entries = Self.defaultEntries

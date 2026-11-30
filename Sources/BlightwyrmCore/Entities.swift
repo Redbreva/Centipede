@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Mushroom: Equatable, Sendable {
+public struct Pod: Equatable, Sendable {
     public var hp: Int       // 4 down to 1
     public var isPoisoned: Bool
 
@@ -10,7 +10,7 @@ public struct Mushroom: Equatable, Sendable {
     }
 }
 
-public struct CentipedeSegment: Equatable, Sendable {
+public struct WyrmSegment: Equatable, Sendable {
     public let id: Int
     public var col: Int
     public var row: Int
@@ -61,7 +61,7 @@ public struct CentipedeSegment: Equatable, Sendable {
     }
 }
 
-public struct Flea: Equatable, Sendable {
+public struct Sporedrop: Equatable, Sendable {
     public let id: Int
     public var pos: Vec2
     public var speed: Double
@@ -79,7 +79,7 @@ public struct Flea: Equatable, Sendable {
     }
 }
 
-public struct Spider: Equatable, Sendable {
+public struct Stiltmite: Equatable, Sendable {
     public let id: Int
     public var pos: Vec2
     public var vel: Vec2
@@ -99,7 +99,7 @@ public struct Spider: Equatable, Sendable {
     }
 }
 
-public struct Scorpion: Equatable, Sendable {
+public struct Blightmoth: Equatable, Sendable {
     public let id: Int
     public var pos: Vec2
     public var vx: Double
@@ -115,7 +115,7 @@ public struct Scorpion: Equatable, Sendable {
     }
 }
 
-public struct Dart: Equatable, Sendable {
+public struct Thorn: Equatable, Sendable {
     public let id: Int
     public var pos: Vec2
     public let speed: Double
