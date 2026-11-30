@@ -409,7 +409,7 @@ final class GameScene {
         }
         frame.world = world.items
         frame.hud = hud.items
-        frame.composite.a = SIMD4(Float(displayMode.rawValue), displayMode == .crt ? 1.0 : 0.85, Float(time), fade)
+        frame.composite.a = SIMD4(Float(displayMode.rawValue), displayMode == .crt ? 0.8 : 0.5, Float(time), fade)
         frame.composite.flash = effects.screenFlash
     }
 

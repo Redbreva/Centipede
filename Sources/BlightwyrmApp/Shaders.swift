@@ -106,8 +106,10 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
 
     // Moss patches in the palette's green
     float moss = smoothstep(0.55, 0.72, fbm(w * 0.009 + 5.0) + 0.12 * vnoise(w * 0.12));
-    float mossGrain = vnoise(w * 0.6) * 0.6 + vnoise(w * 1.7) * 0.4;
-    col = mix(col, u.rockB.rgb * (0.3 + 0.6 * mossGrain), moss * 0.5);
+    // Crisp, fine-grained moss (tiny fronds) rather than a soft blur
+    float mossGrain = vnoise(w * 0.9) * 0.6 + vnoise(w * 2.1) * 0.4;
+    float frond = smoothstep(0.38, 0.78, mossGrain);
+    col = mix(col, u.rockB.rgb * (0.35 + 0.55 * frond), moss * 0.45);
 
     // Pebbles
     float2 pc = cells(w / 12.0 + 41.0);
@@ -116,7 +118,7 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
 
     // Moonlight dappled through a canopy, drifting slowly
     float dapple = smoothstep(0.55, 0.85, fbm(w * 0.006 + float2(t * 0.01, t * 0.006)));
-    col += u.skyTop.rgb * dapple * 0.18;
+    col *= 1.0 + dapple * 0.12;
 
     // Bioluminescent spores drifting upwards
     float2 sp = float2(w.x, w.y - t * 14.0) / 22.0;
@@ -131,8 +133,8 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
 
     // Lumen's patrol zone: a faint worn path with tick marks
     float zone = step(w.y, u.level.z) * step(0.0, w.y);
-    col = mix(col, col * 1.12 + u.edge.rgb * 0.02, zone);
-    col += u.edge.rgb * 0.35 * exp(-abs(w.y - u.level.z) / 1.6) * (0.6 + 0.4 * sin(w.x * 0.08));
+    col = mix(col, col * 1.06, zone);
+    col += u.edge.rgb * 0.18 * exp(-abs(w.y - u.level.z) / 1.0) * (0.6 + 0.4 * sin(w.x * 0.08));
 
     // Dynamic lights: Lumen's lantern, thorns, bursts
     float3 lit = float3(0);
@@ -157,7 +159,8 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
         panel += u.edge.rgb * 0.04 * (step(g.x, 0.03) + step(g.y, 0.03));
         col = mix(col * 0.2, panel, smoothstep(0.0, 6.0, outside));
     }
-    float rail = exp(-abs(outside) / 2.0) * 1.3 + exp(-abs(outside) / 14.0) * 0.22;
+    // A thin, crisp rail: most of its light stays on the line itself.
+    float rail = exp(-abs(outside) / 1.2) * 0.75 + exp(-abs(outside) / 6.0) * 0.04;
     col += u.edge.rgb * rail;
     return float4(col, 1.0);
 }

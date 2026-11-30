@@ -291,14 +291,14 @@ final class Renderer {
         }
         if !bloomTex.isEmpty {
             pass(bloomTex[0], sceneTex, prefilterPSO,
-                 SIMD4(0.9, 0.5, 1 / Float(sceneTex.width), 1 / Float(sceneTex.height)), load: false)
+                 SIMD4(1.25, 0.35, 1 / Float(sceneTex.width), 1 / Float(sceneTex.height)), load: false)
             for i in 1..<bloomTex.count {
                 let s = bloomTex[i - 1]
                 pass(bloomTex[i], s, downPSO, SIMD4(0, 0, 1 / Float(s.width), 1 / Float(s.height)), load: false)
             }
             for i in stride(from: bloomTex.count - 2, through: 0, by: -1) {
                 let s = bloomTex[i + 1]
-                pass(bloomTex[i], s, upPSO, SIMD4(1.0, 0.85, 1 / Float(s.width), 1 / Float(s.height)), load: true)
+                pass(bloomTex[i], s, upPSO, SIMD4(1.0, 0.7, 1 / Float(s.width), 1 / Float(s.height)), load: true)
             }
         }
 
