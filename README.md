@@ -63,27 +63,29 @@ Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
 ## Building and running
 
+Everything builds outside iCloud Drive, in `~/Developer/Builds/Centipede` (`CENTIPEDE_BUILD_DIR` to change it).
+
 Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Centipede.app
+open ~/Developer/Builds/Centipede/Centipede.app
 ```
 
 Run the tests (pod erosion, splitting, chain multiplier, blight plunges, sporedrops, stiltmite scoring,
 blightmoths, death and healing, extra lanterns, wave clears, high scores):
 
 ```zsh
-swift test
+./run_tests.sh
 ```
 
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/CentipedeApp --snapshot snapshots
+~/Developer/Builds/Centipede/.build/release/CentipedeApp --snapshot ~/Developer/Builds/Centipede/snapshots
 ```
 
-Make release packages (DMG, zip, checksums in `dist/`):
+Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist/`):
 
 ```zsh
 ./package_release.sh 1.1
