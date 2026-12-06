@@ -107,3 +107,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist
 
 v1.0 of this repository was the initial edition. v1.1 reworks the night-garden art, Metal forest-floor lighting,
 palettes, scoring, sound and music while keeping the grid engine.
+
+## User Guide
+
+The illustrated user guide, `Centipede_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Centipede_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
