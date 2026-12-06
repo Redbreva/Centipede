@@ -1,4 +1,4 @@
-# CENTIPEDE
+# Centipede — v1.1
 
 An original night-garden shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters of the
 early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural forest-floor
@@ -8,10 +8,27 @@ You are **Lumen**, a lantern-beetle sentinel. An armoured larva chain crawls dow
 field of glowing spore pods towards your patrol zone. Every hit on a body plate splits the chain, and every split
 plants a new pod where the plate fell.
 
-![Title](docs/00_title.png)
-![Wave 6](docs/05_wave6.png)
+## Gallery
 
-## Features
+| Title screen | Wave 6 gameplay |
+|---|---|
+| ![Title screen](docs/00_title.png) | ![Wave 6 gameplay](docs/05_wave6.png) |
+
+## Downloads
+
+| Release | What | Files |
+|---|---|---|
+| **v1.1** | Current version (this code) | `Centipede-v1.1-macOS-arm64.dmg`, `Centipede-v1.1-macOS-arm64.zip` |
+| **v1.0** | First release | `Centipede-v1.0-macOS-arm64.dmg`, `Centipede-v1.0-macOS-arm64.zip` |
+
+1. Download `Centipede-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Centipede** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
+
+## Key Features
 
 - **Original cast**:
 
@@ -52,16 +69,13 @@ plants a new pod where the plate fell.
 
 Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
-## Installing a release
+## User Guide
 
-1. Download `Centipede-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
-   [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
-2. Open the disk image and drag **Centipede** into **Applications**.
-3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
-   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
-   `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
+The illustrated user guide, `Centipede_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on).
 
-## Building and running
+It is built from `docs/guide/Centipede_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout). Edit the Markdown, not the PDF: the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
+
+## Building & Testing
 
 Everything builds outside iCloud Drive, in `~/Developer/Builds/Centipede` (`CENTIPEDE_BUILD_DIR` to change it).
 
@@ -91,7 +105,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist
 ./package_release.sh 1.1
 ```
 
-## Layout
+## Project Structure
 
 | Path | What |
 |---|---|
@@ -107,7 +121,3 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist
 
 v1.0 of this repository was the initial edition. v1.1 reworks the night-garden art, Metal forest-floor lighting,
 palettes, scoring, sound and music while keeping the grid engine.
-
-## User Guide
-
-The illustrated user guide, `Centipede_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Centipede_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
