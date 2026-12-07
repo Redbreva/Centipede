@@ -133,9 +133,34 @@ enum Art {
             ctx.setFillColor(rgb(1, 1, 1)); ctx.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
         }
         for hp in 1...4 {
+            add("mushStem\(hp)", 160, 160, CGSize(width: 40, height: 40)) { ctx in drawMushStem(ctx, hp: hp) }
             add("pod\(hp)", 160, 160, CGSize(width: 40, height: 40)) { ctx in drawPod(ctx, hp: hp, blighted: false) }
             add("blight\(hp)", 160, 160, CGSize(width: 40, height: 40)) { ctx in drawPod(ctx, hp: hp, blighted: true) }
             add("podGlow\(hp)", 160, 160, CGSize(width: 40, height: 40)) { ctx in drawPodGlow(ctx, hp: hp) }
+            add("pixMushCap\(hp)", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixMushCap(ctx, hp: hp) }
+            add("pixMushRim\(hp)", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixMushRim(ctx, hp: hp) }
+        }
+        add("pixHeadFill", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixHeadRows, char: "F") }
+        add("pixHeadAcc0", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixHeadAcc0Rows, char: "A") }
+        add("pixHeadAcc1", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixHeadAcc1Rows, char: "A") }
+        add("pixBodyFill", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixBodyRows, char: "F") }
+        add("pixBodyAcc0", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixBodyAcc0Rows, char: "A") }
+        add("pixBodyAcc1", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixBodyAcc1Rows, char: "A") }
+        add("pixPlayerFill", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixPlayerFillRows, char: "F") }
+        add("pixPlayerAcc", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixPlayerAccRows, char: "A") }
+        add("pixSpiderFill0", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixSpiderFill0Rows, char: "F") }
+        add("pixSpiderFill1", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixSpiderFill1Rows, char: "F") }
+        add("pixSpiderLegs0", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixSpiderLegs0Rows, char: "A") }
+        add("pixSpiderLegs1", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixSpiderLegs1Rows, char: "A") }
+        add("pixFleaFill0", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixFleaFill0Rows, char: "F") }
+        add("pixFleaFill1", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixFleaFill1Rows, char: "F") }
+        add("pixFleaAcc", 160, 160, CGSize(width: 10, height: 10)) { ctx in drawPixelGrid(ctx, pixFleaAccRows, char: "A") }
+        add("pixScorpionFill0", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixScorpionFill0Rows, char: "F") }
+        add("pixScorpionFill1", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixScorpionFill1Rows, char: "F") }
+        add("pixScorpionAcc", 224, 160, CGSize(width: 14, height: 10)) { ctx in drawPixelGrid(ctx, pixScorpionAccRows, char: "A") }
+        add("pixLaser", 64, 160, CGSize(width: 4, height: 10)) { ctx in
+            ctx.setFillColor(rgb(1, 1, 1))
+            ctx.fill(CGRect(x: 1, y: 1, width: 2, height: 8))
         }
         add("wyrmHead", 200, 200, CGSize(width: 40, height: 40), drawWyrmHead)
         add("wyrmEyes", 200, 200, CGSize(width: 40, height: 40), drawWyrmEyes)
@@ -261,86 +286,442 @@ enum Art {
     static let mid = rgb(0.62, 0.62, 0.6)
     static let shade = rgb(0.3, 0.3, 0.3)
 
-    // MARK: Spore pods — clustered fungal caps that crumble lobe by lobe
+    // MARK: Hi-Res 3D Toadstool Mushrooms — neutral cream stem & shaded glossy cap
 
-    static func capPath(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, seed: Int) -> CGPath {
-        var rr = SplitMix(seed: UInt64(seed + 5))
-        let p = CGMutablePath()
-        let n = 11
-        for k in 0...n {
-            let a = CGFloat(k) / CGFloat(n) * 2 * .pi
-            let wob = 0.86 + CGFloat(rr.unit()) * 0.2
-            let q = CGPoint(x: cx + cos(a) * r * wob, y: cy + sin(a) * r * wob * 0.92)
-            if k == 0 { p.move(to: q) } else { p.addLine(to: q) }
+    static func drawMushStem(_ ctx: CGContext, hp: Int) {
+        // Soft ground contact shadow beneath stalk base
+        let shW: CGFloat = hp >= 3 ? 25 : (hp == 2 ? 20 : 15)
+        fill(ctx, CGPath(ellipseIn: CGRect(x: 20 - shW / 2, y: 2.2, width: shW, height: 6.2), transform: nil), rgb(0, 0, 0, 0.55))
+
+        let stem: CGPath
+        switch hp {
+        case 4:
+            stem = path([(14.5, 19), (25.5, 19), (26.5, 9), (27.5, 6), (22, 4.5), (18, 4.5), (12.5, 6), (13.5, 9)])
+        case 3:
+            stem = path([(14.5, 19), (25.5, 19), (25.5, 11), (20.5, 10.5), (21.5, 6), (18, 5), (13.5, 6.5), (14, 10)])
+        case 2:
+            stem = path([(15, 19), (24.5, 19), (23.5, 11), (19, 10), (15, 12)])
+        default:
+            stem = path([(16, 19), (23, 19), (22, 13.5), (17.5, 14)])
         }
-        p.closeSubpath()
+
+        // Cylindrical 3D shading across the pale cream stalk (lit from top-left)
+        linear(ctx, stem, [rgb(0.98, 0.97, 0.94), rgb(0.82, 0.80, 0.76), rgb(0.46, 0.44, 0.41)],
+               CGPoint(x: 12, y: 12), CGPoint(x: 28, y: 11), locations: [0, 0.55, 1])
+
+        // Ambient occlusion collar cast underneath the overhanging cap
+        ctx.saveGState()
+        ctx.addPath(stem)
+        ctx.clip()
+        linear(ctx, rect(12, 13.5, 16, 6.5), [rgb(0.12, 0.10, 0.12, 0.65), rgb(0.12, 0.10, 0.12, 0)],
+               CGPoint(x: 20, y: 19), CGPoint(x: 20, y: 13.5))
+        ctx.restoreGState()
+        stroke(ctx, stem, ink, 1.15)
+    }
+
+    static func mushroomCapPath(hp: Int) -> CGPath {
+        let p = CGMutablePath()
+        switch hp {
+        case 4:
+            p.move(to: CGPoint(x: 4, y: 18))
+            p.addCurve(to: CGPoint(x: 20, y: 36), control1: CGPoint(x: 4, y: 29), control2: CGPoint(x: 11, y: 36))
+            p.addCurve(to: CGPoint(x: 36, y: 18), control1: CGPoint(x: 29, y: 36), control2: CGPoint(x: 36, y: 29))
+            p.addQuadCurve(to: CGPoint(x: 4, y: 18), control: CGPoint(x: 20, y: 14.5))
+            p.closeSubpath()
+        case 3:
+            p.move(to: CGPoint(x: 4.5, y: 18))
+            p.addCurve(to: CGPoint(x: 20, y: 35.5), control1: CGPoint(x: 4.5, y: 29), control2: CGPoint(x: 11, y: 35.5))
+            p.addCurve(to: CGPoint(x: 34.5, y: 24), control1: CGPoint(x: 28, y: 35.5), control2: CGPoint(x: 33.5, y: 30.5))
+            p.addLine(to: CGPoint(x: 27.5, y: 22.5))
+            p.addLine(to: CGPoint(x: 29, y: 18))
+            p.addQuadCurve(to: CGPoint(x: 4.5, y: 18), control: CGPoint(x: 17, y: 15))
+            p.closeSubpath()
+        case 2:
+            p.move(to: CGPoint(x: 8.5, y: 19))
+            p.addLine(to: CGPoint(x: 12, y: 23.5))
+            p.addCurve(to: CGPoint(x: 20, y: 34.5), control1: CGPoint(x: 9, y: 30), control2: CGPoint(x: 14, y: 34.5))
+            p.addCurve(to: CGPoint(x: 31, y: 23), control1: CGPoint(x: 26, y: 34.5), control2: CGPoint(x: 30.5, y: 29))
+            p.addLine(to: CGPoint(x: 25.5, y: 21))
+            p.addLine(to: CGPoint(x: 27, y: 18.5))
+            p.addQuadCurve(to: CGPoint(x: 8.5, y: 19), control: CGPoint(x: 18, y: 16.5))
+            p.closeSubpath()
+        default:
+            p.move(to: CGPoint(x: 10.5, y: 21.5))
+            p.addCurve(to: CGPoint(x: 20, y: 32.5), control1: CGPoint(x: 11, y: 28.5), control2: CGPoint(x: 15, y: 32.5))
+            p.addCurve(to: CGPoint(x: 28.5, y: 23.5), control1: CGPoint(x: 24.5, y: 32.5), control2: CGPoint(x: 28, y: 28.5))
+            p.addLine(to: CGPoint(x: 22.5, y: 24.5))
+            p.addLine(to: CGPoint(x: 19, y: 20.5))
+            p.addLine(to: CGPoint(x: 15, y: 23.5))
+            p.closeSubpath()
+        }
         return p
     }
 
-    static func drawCap(_ ctx: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, seed: Int, blighted: Bool, cracked: Bool) {
-        let cap = capPath(cx, cy, r, seed: seed)
-        // Shadow under the cap
-        fill(ctx, capPath(cx + 1.2, cy - 1.6, r, seed: seed), rgb(0, 0, 0, 0.45))
-        if blighted {
-            linear(ctx, cap, [rgb(0.55, 0.5, 0.58), rgb(0.22, 0.18, 0.26), rgb(0.08, 0.06, 0.1)],
-                   CGPoint(x: cx - r, y: cy + r), CGPoint(x: cx + r, y: cy - r), locations: [0, 0.5, 1])
-        } else {
-            radial(ctx, [pale, mid, shade], center: CGPoint(x: cx - r * 0.35, y: cy + r * 0.35), radius: r * 1.5,
-                   locations: [0, 0.55, 1], clip: cap)
-        }
-        // Gill ring and freckles
-        stroke(ctx, capPath(cx, cy, r * 0.62, seed: seed + 3), rgb(0, 0, 0, 0.18), 0.6)
-        var rr = SplitMix(seed: UInt64(seed + 17))
-        for _ in 0..<4 {
-            let a = CGFloat(rr.unit()) * 2 * .pi, d = CGFloat(rr.unit()) * r * 0.55
-            fill(ctx, circle(cx + cos(a) * d, cy + sin(a) * d, r * 0.1), rgb(1, 1, 1, blighted ? 0.25 : 0.55))
-        }
-        if blighted {
-            for k in 0..<3 {
-                let a = CGFloat(k) * 2.1 + CGFloat(seed)
-                line(ctx, (cx, cy), (cx + cos(a) * r * 0.9, cy + sin(a) * r * 0.8), rgb(0.8, 1, 0.4, 0.55), 0.8)
-            }
-        }
-        if cracked {
-            line(ctx, (cx - r * 0.5, cy + r * 0.2), (cx - r * 0.05, cy - r * 0.1), ink, 0.9)
-            line(ctx, (cx - r * 0.05, cy - r * 0.1), (cx + r * 0.2, cy - r * 0.55), ink, 0.8)
-        }
-        stroke(ctx, cap, ink, 1.1)
-    }
-
-    /// Three lobes at full health; each hit takes one away until a cracked stub is left.
     static func drawPod(_ ctx: CGContext, hp: Int, blighted: Bool) {
-        // Stalk stubs
-        fill(ctx, rect(17, 8, 6, 8, r: 2), rgb(0.5, 0.48, 0.44))
-        let lobes: [(CGFloat, CGFloat, CGFloat, Int)] = [(14, 21, 9.5, 1), (26, 23, 8.5, 2), (20, 14, 8, 3), (21, 22, 11, 4)]
-        switch hp {
-        case 4:
-            drawCap(ctx, lobes[0].0, lobes[0].1, lobes[0].2, seed: 1, blighted: blighted, cracked: false)
-            drawCap(ctx, lobes[1].0, lobes[1].1, lobes[1].2, seed: 2, blighted: blighted, cracked: false)
-            drawCap(ctx, lobes[2].0, lobes[2].1, lobes[2].2, seed: 3, blighted: blighted, cracked: false)
-            drawCap(ctx, 20, 26, 7, seed: 6, blighted: blighted, cracked: false)
-        case 3:
-            drawCap(ctx, lobes[0].0, lobes[0].1, lobes[0].2, seed: 1, blighted: blighted, cracked: false)
-            drawCap(ctx, lobes[2].0, lobes[2].1, lobes[2].2, seed: 3, blighted: blighted, cracked: true)
-            drawCap(ctx, 20, 26, 7, seed: 6, blighted: blighted, cracked: false)
-        case 2:
-            drawCap(ctx, lobes[0].0, lobes[0].1, lobes[0].2 * 0.9, seed: 1, blighted: blighted, cracked: true)
-            drawCap(ctx, 23, 16, 6, seed: 7, blighted: blighted, cracked: false)
-        default:
-            drawCap(ctx, 19, 18, 7.5, seed: 8, blighted: blighted, cracked: true)
-            for (x, y) in [(10.0, 10.0), (29.0, 12.0), (27.0, 28.0)] as [(CGFloat, CGFloat)] {
-                fill(ctx, circle(x, y, 1.6), rgb(0.5, 0.45, 0.4, 0.8))
+        let cap = mushroomCapPath(hp: hp)
+
+        // Underside gill cavity lip when the intact front rim arches above stem
+        if hp >= 3 {
+            let gillBox = CGPath(ellipseIn: CGRect(x: 7, y: 14.5, width: hp == 4 ? 26 : 22, height: 6.2), transform: nil)
+            fill(ctx, gillBox, rgb(0.24, 0.22, 0.24, 0.92))
+            for k in -4...4 {
+                let gx = 20 + CGFloat(k) * 2.4
+                line(ctx, (20 + CGFloat(k) * 1.1, 18.2), (gx, 15.2), rgb(0.55, 0.52, 0.50, 0.45), 0.55)
             }
+            stroke(ctx, gillBox, ink, 0.9)
         }
+
+        // Spherical 3D dome shading (neutral light-to-shadow so palette color tints crisply)
+        if blighted {
+            radial(ctx, [rgb(0.88, 0.86, 0.92), rgb(0.46, 0.42, 0.50), rgb(0.18, 0.14, 0.22)],
+                   center: CGPoint(x: 14.5, y: 29.5), radius: 22, locations: [0, 0.55, 1], clip: cap)
+        } else {
+            radial(ctx, [rgb(1.0, 1.0, 0.98), rgb(0.76, 0.76, 0.75), rgb(0.32, 0.32, 0.34)],
+                   center: CGPoint(x: 14.0, y: 29.5), radius: 22, locations: [0, 0.55, 1], clip: cap)
+        }
+
+        // Clipped specular dome sheen, toadstool spots & progressive cracks
+        ctx.saveGState()
+        ctx.addPath(cap)
+        ctx.clip()
+
+        let sheen = CGPath(ellipseIn: CGRect(x: 8.5, y: 25.5, width: 13, height: 8), transform: nil)
+        fill(ctx, sheen, rgb(1, 1, 1, blighted ? 0.22 : 0.38))
+
+        let spots: [(CGFloat, CGFloat, CGFloat)] = [(11.5, 25.5, 2.3), (18.5, 31.2, 2.6), (26.5, 26.8, 2.1),
+                                                     (15.0, 21.0, 1.8), (22.5, 22.0, 1.9)]
+        for (sx, sy, sr) in spots {
+            fill(ctx, circle(sx + 0.3, sy - 0.3, sr), rgb(0, 0, 0, 0.2))
+            fill(ctx, circle(sx, sy, sr), blighted ? rgb(0.9, 1.0, 0.45, 0.92) : rgb(1, 1, 0.98, 0.88))
+        }
+
+        if blighted {
+            line(ctx, (13, 30), (19, 25), rgb(0.85, 1, 0.45, 0.7), 0.9)
+            line(ctx, (19, 25), (27, 23), rgb(0.85, 1, 0.45, 0.7), 0.8)
+            line(ctx, (19, 25), (17, 19), rgb(0.85, 1, 0.45, 0.6), 0.75)
+        }
+
+        if hp <= 3 {
+            line(ctx, (27, 29), (22.5, 24.5), ink, 0.95)
+            line(ctx, (22.5, 24.5), (24.5, 19), ink, 0.85)
+        }
+        if hp <= 2 {
+            line(ctx, (13.5, 28), (17, 23.5), ink, 0.95)
+            line(ctx, (17, 23.5), (15.5, 19.5), ink, 0.85)
+        }
+        ctx.restoreGState()
+        stroke(ctx, cap, ink, 1.35)
     }
 
     static func drawPodGlow(_ ctx: CGContext, hp: Int) {
-        let spots: [[(CGFloat, CGFloat)]] = [[(19, 18)], [(14, 21), (23, 16)], [(14, 21), (20, 14), (20, 26)],
-                                             [(14, 21), (26, 23), (20, 14), (20, 26)]]
-        for (x, y) in spots[hp - 1] {
-            radial(ctx, [rgb(1, 1, 1, 0.9), rgb(1, 1, 1, 0)], center: CGPoint(x: x, y: y), radius: 6)
+        let pts: [[(CGFloat, CGFloat)]] = [
+            [(18.5, 28)],
+            [(17.5, 29.5), (22.5, 26)],
+            [(13.5, 29), (20, 31.5), (25, 26.5)],
+            [(13.5, 29), (18.5, 31.5), (26.5, 26.8), (22.5, 22)]
+        ]
+        for (x, y) in pts[hp - 1] {
+            radial(ctx, [rgb(1, 1, 1, 0.85), rgb(1, 1, 1, 0)], center: CGPoint(x: x, y: y), radius: 3.8)
         }
     }
+
+    // MARK: Authentic 8-Bit Arcade Pixel-Art Sprites
+
+    static func drawPixelGrid(_ ctx: CGContext, _ rows: [String], char: Character) {
+        ctx.setFillColor(rgb(1, 1, 1))
+        let h = rows.count
+        for (r, row) in rows.enumerated() {
+            let y = CGFloat(h - 1 - r)
+            for (c, ch) in row.enumerated() where ch == char {
+                ctx.fill(CGRect(x: CGFloat(c), y: y, width: 1, height: 1))
+            }
+        }
+    }
+
+    static func drawPixMushCap(_ ctx: CGContext, hp: Int) {
+        drawPixelGrid(ctx, pixMushroomRows[hp - 1], char: "F")
+    }
+
+    static func drawPixMushRim(_ ctx: CGContext, hp: Int) {
+        drawPixelGrid(ctx, pixMushroomRows[hp - 1], char: "R")
+    }
+
+    private static let pixMushroomRows: [[String]] = [
+        // hp = 1: thin damaged top arch
+        [
+            "..........",
+            "..RRRRRR..",
+            ".RFFFFFFR.",
+            ".RRRRRRRR.",
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+        ],
+        // hp = 2: eaten stem & lower notches
+        [
+            "..RRRRRR..",
+            ".RFFFFFFR.",
+            "RFFFFFFFFR",
+            "RR.FFFF.RR",
+            "...RRRR...",
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+        ],
+        // hp = 3: chipped rim & shorter stem
+        [
+            "..RRRRRR..",
+            ".RFFFFFFR.",
+            "RFFFFFFFFR",
+            "RFFFFFFFFR",
+            "RRRRR.RRRR",
+            "...RRRR...",
+            "...RRR....",
+            "..........",
+            "..........",
+            "..........",
+        ],
+        // hp = 4: pristine arcade mushroom (outlined dome + solid stalk)
+        [
+            "..RRRRRR..",
+            ".RFFFFFFR.",
+            "RFFFFFFFFR",
+            "RFFFFFFFFR",
+            "RFFFFFFFFR",
+            "RRRRRRRRRR",
+            "...RRRR...",
+            "...RRRR...",
+            "...RRRR...",
+            "..........",
+        ],
+    ]
+
+    private static let pixHeadRows: [String] = [
+        "..........",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        "FFFFFFFFF.",
+        "FFFFFFFFFF",
+        "FFFFFFFFFF",
+        "FFFFFFFFF.",
+        ".FFFFFFFF.",
+        "..FFFFFF..",
+        "..........",
+    ]
+    private static let pixHeadAcc0Rows: [String] = [
+        "..AA...A..",
+        ".......A..",
+        "......AA..",
+        "..........",
+        "..........",
+        "..........",
+        "......AA..",
+        ".......A..",
+        "..AA...A..",
+        "..........",
+    ]
+    private static let pixHeadAcc1Rows: [String] = [
+        "....AA.A..",
+        ".......A..",
+        "......AA..",
+        "..........",
+        "..........",
+        "..........",
+        "......AA..",
+        ".......A..",
+        "....AA.A..",
+        "..........",
+    ]
+
+    private static let pixBodyRows: [String] = [
+        "..........",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        ".FFFFFFFF.",
+        "FFFFFFFFFF",
+        "FFFFFFFFFF",
+        ".FFFFFFFF.",
+        ".FFFFFFFF.",
+        "..FFFFFF..",
+        "..........",
+    ]
+    private static let pixBodyAcc0Rows: [String] = [
+        "..AA......",
+        "..........",
+        "...AA.....",
+        "..........",
+        "..........",
+        "..........",
+        "...AA.....",
+        "..........",
+        "..AA......",
+        "..........",
+    ]
+    private static let pixBodyAcc1Rows: [String] = [
+        ".....AA...",
+        "..........",
+        "....AA....",
+        "..........",
+        "..........",
+        "..........",
+        "....AA....",
+        "..........",
+        ".....AA...",
+        "..........",
+    ]
+
+    private static let pixPlayerFillRows: [String] = [
+        "....FF....",
+        "....FF....",
+        "...FFFF...",
+        "...FFFF...",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        ".FFFFFFFF.",
+        "..FFFFFF..",
+        "...FFFF...",
+        "..........",
+    ]
+    private static let pixPlayerAccRows: [String] = [
+        "..........",
+        "..........",
+        "..........",
+        "...AAAA...",
+        "..AAAAAA..",
+        "..........",
+        "..........",
+        ".A......A.",
+        "AA......AA",
+        "..........",
+    ]
+
+    private static let pixSpiderFill0Rows: [String] = [
+        "..........",
+        "....FFFFFF",
+        "...FFFFFF.",
+        "..FFFFFFFF",
+        "..FFFAAFFF",
+        "..FFFFFFFF",
+        "...FFFFFF.",
+        "..........",
+        "..........",
+        "..........",
+    ]
+    private static let pixSpiderFill1Rows: [String] = [
+        "..........",
+        "..........",
+        "...FFFFFF.",
+        "..FFFFFFFF",
+        "..FFFAAFFF",
+        "..FFFFFFFF",
+        "..FFFFFFFF",
+        "...FFFFFF.",
+        "..........",
+        "..........",
+    ]
+    private static let pixSpiderLegs0Rows: [String] = [
+        ".A..........A.",
+        "A.A........A.A",
+        "A..A......A..A",
+        "..A........A..",
+        ".....AAAA.....",
+        "..A........A..",
+        ".A..A....A..A.",
+        "A....A..A....A",
+        "..............",
+        "..............",
+    ]
+    private static let pixSpiderLegs1Rows: [String] = [
+        "..............",
+        ".AA........AA.",
+        "A..A......A..A",
+        ".A..........A.",
+        ".....AAAA.....",
+        ".A..........A.",
+        "A..A......A..A",
+        ".AA........AA.",
+        "..............",
+        "..............",
+    ]
+
+    private static let pixFleaFill0Rows: [String] = [
+        "...FFFF...",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        ".FFFFFFFF.",
+        "..FFFFFF..",
+        "..FFFFFF..",
+        "...FFFF...",
+        "..........",
+        "..........",
+        "..........",
+    ]
+    private static let pixFleaFill1Rows: [String] = [
+        "...FFFF...",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        "..FFFFFF..",
+        "..FFFFFF..",
+        ".FFFFFFFF.",
+        "...FFFF...",
+        "..........",
+        "..........",
+        "..........",
+    ]
+    private static let pixFleaAccRows: [String] = [
+        "..........",
+        "..A....A..",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        ".A......A.",
+        "A........A",
+        "A........A",
+        "..........",
+    ]
+
+    private static let pixScorpionFill0Rows: [String] = [
+        "..........FF..",
+        ".........FFF..",
+        "..FFFF..FFF...",
+        ".FFFFFFFFF....",
+        "FFFFFFFFFFF...",
+        "FFFFFFFFFF....",
+        ".FFFFFFFF.....",
+        "..............",
+        "..............",
+        "..............",
+    ]
+    private static let pixScorpionFill1Rows: [String] = [
+        "...........FF.",
+        "..........FFF.",
+        "..FFFF...FFF..",
+        ".FFFFFFFFFF...",
+        "FFFFFFFFFFF...",
+        "FFFFFFFFFF....",
+        ".FFFFFFFF.....",
+        "..............",
+        "..............",
+        "..............",
+    ]
+    private static let pixScorpionAccRows: [String] = [
+        "..............",
+        "..............",
+        ".AA...........",
+        "..............",
+        "..............",
+        "..............",
+        "..A..A..A.....",
+        ".A..A..A......",
+        "..............",
+        "..............",
+    ]
 
     // MARK: The Centipede — armoured larva, drawn facing right (+x)
 

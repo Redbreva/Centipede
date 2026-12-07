@@ -93,50 +93,23 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
     float t = u.params.x;
     float2 arena = u.level.xy;
 
-    // Soil: dark loam with broad variation
-    float broad = fbm(w * 0.004 + u.params.w);
-    float3 col = mix(u.skyBottom.rgb, u.rockA.rgb, 0.45 + 0.55 * broad);
+    // Clean, high-contrast dark obsidian slate floor aligned to 24-unit gameplay cells
+    float2 cellIdx = floor(w / 24.0);
+    float2 f = fract(w / 24.0);
+    float edgeDist = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+    float tileBevel = smoothstep(0.0, 0.065, edgeDist);
+    float cellVar = (hash21(cellIdx + u.params.w * 7.0) - 0.5) * 0.045;
+    float checker = fmod(cellIdx.x + cellIdx.y, 2.0) * 0.014;
+    float3 baseFloor = mix(float3(0.022, 0.028, 0.036), u.rockB.rgb * 0.22, 0.32);
+    float3 col = baseFloor * (0.94 + cellVar + checker);
+    col = mix(col * 0.62, col * 1.03, tileBevel);
 
-    // Leaf litter: cell edges make overlapping leaf outlines
-    float2 c = cells(w / 34.0 + float2(3.1, 7.7));
-    float leaf = smoothstep(0.0, 0.08, c.y - c.x);
-    float leafTone = hash21(floor(w / 34.0 + float2(3.1, 7.7)));
-    col *= 0.86 + 0.14 * leaf;
-    col = mix(col, u.rockA.rgb * (0.6 + 0.7 * leafTone), 0.28 * leaf * step(0.5, fbm(w * 0.01)));
-
-    // Moss patches in the palette's green
-    float moss = smoothstep(0.55, 0.72, fbm(w * 0.009 + 5.0) + 0.12 * vnoise(w * 0.12));
-    // Crisp, fine-grained moss (tiny fronds) rather than a soft blur
-    float mossGrain = vnoise(w * 0.9) * 0.6 + vnoise(w * 2.1) * 0.4;
-    float frond = smoothstep(0.38, 0.78, mossGrain);
-    col = mix(col, u.rockB.rgb * (0.35 + 0.55 * frond), moss * 0.45);
-
-    // Pebbles
-    float2 pc = cells(w / 12.0 + 41.0);
-    float pebble = smoothstep(0.22, 0.12, pc.x) * step(0.95, hash21(floor(w / 12.0 + 41.0)));
-    col = mix(col, u.rockA.rgb * 1.6, pebble * 0.5);
-
-    // Moonlight dappled through a canopy, drifting slowly
-    float dapple = smoothstep(0.55, 0.85, fbm(w * 0.006 + float2(t * 0.01, t * 0.006)));
-    col *= 1.0 + dapple * 0.12;
-
-    // Bioluminescent spores drifting upwards
-    float2 sp = float2(w.x, w.y - t * 14.0) / 22.0;
-    float2 cell = floor(sp);
-    float h = hash21(cell);
-    if (h < 0.012) {
-        float2 o = float2(hash21(cell + 4.0), hash21(cell + 9.0)) * 0.8 + 0.1;
-        float d = length(fract(sp) - o);
-        float tw = 0.5 + 0.5 * sin(t * (1.0 + h * 9.0) + h * 30.0);
-        col += u.rockC.rgb * smoothstep(0.12, 0.0, d) * tw * 1.4;
-    }
-
-    // Lumen's patrol zone: a faint worn path with tick marks
+    // Subtle crisp boundary dashes for the player patrol zone
     float zone = step(w.y, u.level.z) * step(0.0, w.y);
-    col = mix(col, col * 1.06, zone);
-    col += u.edge.rgb * 0.18 * exp(-abs(w.y - u.level.z) / 1.0) * (0.6 + 0.4 * sin(w.x * 0.08));
+    float zoneDash = step(0.35, fract(w.x / 18.0));
+    col += u.edge.rgb * (0.28 * zoneDash * exp(-abs(w.y - u.level.z) / 0.85));
 
-    // Dynamic lights: Lumen's lantern, thorns, bursts
+    // Focused dynamic highlights under player, shots & bursts (no muddy wash)
     float3 lit = float3(0);
     for (int i = 0; i < 6; i++) {
         float4 lp = u.lightPos[i];
@@ -144,23 +117,21 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
         float dist = length(lp.xy - w);
         if (dist > lp.z) { continue; }
         float att = 1.0 - dist / lp.z;
-        lit += u.lightCol[i].rgb * lp.w * att * att;
+        lit += u.lightCol[i].rgb * lp.w * att * att * att;
     }
-    col += col * lit * 2.2 + lit * 0.04;
+    col += col * lit * 0.65 + lit * 0.022;
 
-    // Danger pulse when the wyrm reaches the patrol zone
-    col += float3(0.6, 0.05, 0.08) * u.level.w * (0.5 + 0.5 * sin(t * 8.0)) * 0.12 * zone;
+    // Danger pulse along patrol border when the centipede enters the bottom zone
+    col += float3(0.55, 0.06, 0.08) * u.level.w * (0.5 + 0.5 * sin(t * 8.0)) * 0.08 * zone;
 
-    // Side panels outside the arena, framed with a glowing rail
+    // Crisp slate HUD side panels outside the arena, framed with a sharp thin neon rail
     float outside = max(max(-w.x, w.x - arena.x), max(-w.y, w.y - arena.y));
     if (outside > 0.0) {
-        float3 panel = u.cave.rgb * (0.8 + 0.2 * fbm(w * 0.02));
-        float2 g = fract(w / 36.0);
-        panel += u.edge.rgb * 0.04 * (step(g.x, 0.03) + step(g.y, 0.03));
-        col = mix(col * 0.2, panel, smoothstep(0.0, 6.0, outside));
+        float2 g = fract(w / 48.0);
+        float3 panel = u.cave.rgb * 0.68 + u.edge.rgb * 0.025 * (step(g.x, 0.02) + step(g.y, 0.02));
+        col = mix(col * 0.3, panel, smoothstep(0.0, 2.0, outside));
     }
-    // A thin, crisp rail: most of its light stays on the line itself.
-    float rail = exp(-abs(outside) / 1.2) * 0.75 + exp(-abs(outside) / 6.0) * 0.04;
+    float rail = exp(-abs(outside) / 0.85) * 0.85;
     col += u.edge.rgb * rail;
     return float4(col, 1.0);
 }
@@ -265,66 +236,38 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
     int mode = int(u.a.x + 0.5);
     float2 uv = in.uv;
     float2 res = u.res.xy;
-    float t = u.a.z;
+
+    if (mode == 2) {
+        // Pure razor-sharp 8-bit arcade image on jet black (no dither, no grain, no bloom)
+        float3 col = clamp(scene.sample(s, uv).rgb + u.flash.rgb, 0.0, 1.0);
+        return float4(col * u.a.w, 1.0);
+    }
 
     if (mode == 1) {
-        // Arcade CRT: barrel curve
+        // Arcade CRT: 8-bit graphics + subtle barrel curvature, phosphor bloom, scanlines & triad mask
         float2 cc = uv * 2.0 - 1.0;
-        cc *= 1.0 + dot(cc, cc) * float2(0.035, 0.05);
+        cc *= 1.0 + dot(cc, cc) * float2(0.018, 0.028);
         uv = cc * 0.5 + 0.5;
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return float4(0, 0, 0, 1); }
-    }
 
-    float2 suv = uv;
-    if (mode == 2) {
-        // Micro mode: chunky wide pixels like an 8-colour home computer screen.
-        float2 grid = float2(320.0, 256.0);
-        suv = (floor(uv * grid) + 0.5) / grid;
-    }
-
-    float3 col;
-    if (mode == 0) {
-        float2 dir = (uv - 0.5);
-        float ca = 0.0005 * dot(dir, dir) * 4.0;
-        col.r = scene.sample(s, uv - dir * ca).r;
-        col.g = scene.sample(s, uv).g;
-        col.b = scene.sample(s, uv + dir * ca).b;
-    } else {
-        col = scene.sample(s, suv).rgb;
-    }
-    float3 bl = bloom.sample(s, suv).rgb;
-    col += bl * u.a.y;
-    col += u.flash.rgb;
-
-    if (mode == 2) {
-        col = aces(col * 1.2);
-        // Ordered dither down to the eight primary colours.
-        int2 pp = int2(floor(uv * float2(320.0, 256.0)));
-        const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-        float th = (bayer[(pp.y & 3) * 4 + (pp.x & 3)] + 0.5) / 16.0;
-        float3 sat = clamp(col + (col - dot(col, float3(0.333))) * 0.6, 0.0, 1.0);
-        col = step(float3(0.5 + (th - 0.5) * 0.45), pow(sat, float3(0.8)));
-        col *= u.a.w;
-        return float4(col, 1.0);
-    }
-
-    col = aces(col * 1.05);
-    // Vignette
-    float2 v = uv - 0.5;
-    col *= 1.0 - dot(v, v) * (mode == 1 ? 0.9 : 0.55);
-
-    if (mode == 1) {
-        float line = sin(uv.y * res.y * 3.14159 / 3.0) * 0.5 + 0.5;
-        col *= 0.72 + 0.28 * line;
+        float3 col = scene.sample(s, uv).rgb + bloom.sample(s, uv).rgb * u.a.y + u.flash.rgb;
+        col = aces(col * 1.12);
+        float2 v = uv - 0.5;
+        col *= 1.0 - dot(v, v) * 0.36;
+        float scanCount = min(res.y, 1200.0);
+        float line = sin(uv.y * scanCount * 3.14159 / 2.2) * 0.5 + 0.5;
+        col *= 0.68 + 0.32 * line;
         int m = int(floor(in.position.x)) % 3;
-        float3 mask = m == 0 ? float3(1.0, 0.82, 0.82) : (m == 1 ? float3(0.82, 1.0, 0.82) : float3(0.82, 0.82, 1.0));
-        col *= mask * 1.12;
-    } else {
-        // Fine film grain
-        float gr = hash21(in.position.xy + fract(t) * 91.0) - 0.5;
-        col += gr * 0.018;
+        float3 mask = m == 0 ? float3(1.0, 0.88, 0.88) : (m == 1 ? float3(0.88, 1.0, 0.88) : float3(0.88, 0.88, 1.0));
+        col *= mask * 1.09;
+        return float4(col * u.a.w, 1.0);
     }
-    col *= u.a.w;
-    return float4(col, 1.0);
+
+    // Modern HD: crystal-clean hi-res presentation with zero film grain or CA haze
+    float3 col = scene.sample(s, uv).rgb + bloom.sample(s, uv).rgb * u.a.y + u.flash.rgb;
+    col = aces(col * 1.04);
+    float2 v = uv - 0.5;
+    col *= 1.0 - dot(v, v) * 0.16;
+    return float4(col * u.a.w, 1.0);
 }
 """#

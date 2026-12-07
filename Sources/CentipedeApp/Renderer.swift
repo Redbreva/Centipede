@@ -55,7 +55,7 @@ enum DisplayMode: Int, CaseIterable {
         switch self {
         case .modern: return "MODERN HD"
         case .crt: return "ARCADE CRT"
-        case .micro: return "8-COLOUR MICRO"
+        case .micro: return "8-BIT"
         }
     }
 }
@@ -291,7 +291,7 @@ final class Renderer {
         }
         if !bloomTex.isEmpty {
             pass(bloomTex[0], sceneTex, prefilterPSO,
-                 SIMD4(1.25, 0.35, 1 / Float(sceneTex.width), 1 / Float(sceneTex.height)), load: false)
+                 SIMD4(1.45, 0.30, 1 / Float(sceneTex.width), 1 / Float(sceneTex.height)), load: false)
             for i in 1..<bloomTex.count {
                 let s = bloomTex[i - 1]
                 pass(bloomTex[i], s, downPSO, SIMD4(0, 0, 1 / Float(s.width), 1 / Float(s.height)), load: false)

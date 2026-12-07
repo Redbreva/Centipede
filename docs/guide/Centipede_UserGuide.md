@@ -1,17 +1,20 @@
 ---
 title: Centipede
-subtitle: An original night-garden shooter for macOS, version 1.1
-cover: ../11_micro.png
-cover_alt: 8-Colour Micro mode
+subtitle: An original night-garden shooter for macOS, version 1.2
+cover: ../03c_8bit.png
+cover_alt: Classic 8-Bit Arcade mode
 palette: 2E5016 5B8C2A EAF3DE
 ---
 An original night-garden shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters of the early 1980s, built in Swift with AppKit, Metal, AVFoundation, GameController and CoreHaptics — zero external dependencies.
 
-You are Lumen, a lantern-beetle sentinel, holding back an armoured larva chain as it crawls down through a field of glowing spore pods. Every hit splits the chain, and every split plants a new pod where the plate fell. Play in the chunky 8-Colour Micro mode, or switch at any time to Modern HD or an Arcade CRT.
+You are Lumen, a lantern-beetle sentinel, holding back an armoured larva chain as it crawls down through a field of toadstool mushrooms. Every hit splits the chain, and every split plants a new mushroom where the plate fell. Play in crisp **8-Bit** arcade mode, switch to **Arcade CRT** with authentic scanlines, or play **Modern HD** with sculpted 3D mushrooms on a crisp dark obsidian-slate tile grid.
 
 # Gallery
 
-| ![Title screen](../00_title.png) | ![Wave 6 gameplay](../05_wave6.png) |
+| ![Title screen](../00_title.png) | ![Modern HD (3D Mushrooms)](../03_creatures.png) |
+|---|---|
+
+| ![Arcade CRT (Scanlines)](../03b_arcade_crt.png) | ![Wave 6 Gameplay](../05_wave6.png) |
 |---|---|
 
 # Features
@@ -29,11 +32,10 @@ You are Lumen, a lantern-beetle sentinel, holding back an armoured larva chain a
 - **Rules**: lose a lantern and the garden heals: damaged and soured pods regrow for 10 each. An extra lantern comes every 15,000.
 - **Eight original wave palettes**: Moonlit Glade, Ember Hollow, Violet Fen, Frost Bracken, Rose Thicket, Copper Mire, Starfall Meadow and Blight Tide. They tint the pods, the wyrm, the creatures and the arena rails.
 - **Renderer** (Metal, everything drawn in code):
-  - A procedural forest floor: loam, leaf litter, moss, pebbles, dappled moonlight and drifting spores.
-  - Lumen's lantern, thorns, wyrm eyes and every burst light the ground around them.
-  - HDR bloom with ACES tone mapping.
-  - Three display modes (G): **Modern HD**, **Arcade CRT** and **8-Colour Micro**.
-- **Art**: Lumen, the wyrm's head, plates and walking legs, four pod damage states (healthy and blighted), sporedrops, stiltmites and blightmoths are original top-down designs drawn with Core Graphics. Each has a glow mask, and each wave's palette tints them.
+  - **Modern HD**: crisp beveled 24×24 obsidian-slate tile floor (no haze or grain), focused dynamic lantern highlights, and ACES HDR bloom.
+  - **Arcade CRT**: razor-sharp 8-bit pixel art overlaid with CRT scanlines, phosphor mask, bloom, and subtle curvature.
+  - **8-Bit** (G to switch): un-filtered classic arcade pixel art and 8×8 bitmap font on pure jet black.
+- **Art**: Sculpted 3D toadstool mushrooms (cream stalks, gills, spotted caps, four damage stages) and creatures in Modern HD, paired with authentic 8-bit coin-op pixel sprites in Arcade CRT and 8-Bit modes.
 - **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays thorn shots, the wyrm's rising crawl, pod bursts, healing chimes, a stiltmite hum, a blightmoth warble, an original title theme and jingles.
 - **High scores**: top 8 with initials, saved to `~/Library/Application Support/Centipede/highscores.json`.
 
@@ -48,7 +50,7 @@ You are Lumen, a lantern-beetle sentinel, holding back an armoured larva chain a
 Also: M mute, G display mode, F (or ⌃⌘F) full screen.
 
 # Installing a release
-1. Download Centipede-v1.1-macOS-arm64.dmg (or the .zip) from the [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+1. Download Centipede-v1.2-macOS-arm64.dmg (or the .zip) from the [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Centipede** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
 
@@ -78,7 +80,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist/`):
 
 ```
-./package_release.sh 1.1
+./package_release.sh 1.2
 ```
 
 # Layout
@@ -95,4 +97,4 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist
 
 # History
 
-v1.0 of this repository was the initial edition. v1.1 reworks the night-garden art, Metal forest-floor lighting, palettes, scoring, sound and music while keeping the grid engine.
+v1.0 of this repository was the initial edition. v1.1 reworked the night-garden art, Metal forest-floor lighting, palettes, scoring, sound and music. v1.2 brings authentic razor-sharp 8-Bit pixel art and an 8×8 arcade bitmap font, scanlined Arcade CRT (matching the 8-bit visuals), sculpted 3D toadstool mushrooms and a crisp obsidian-slate tile floor in Modern HD, and an updated Hi-Res app icon.

@@ -66,6 +66,11 @@ enum Snapshot {
         pi.dx = -0.4
         scene.debugPump(input: pi, seconds: 0.9)
         shoot("03_creatures")
+        scene.displayMode = .crt
+        shoot("03b_arcade_crt")
+        scene.displayMode = .micro
+        shoot("03c_8bit")
+        scene.displayMode = .modern
 
         // A later wave and palette
         e.setWaveForTesting(3)
