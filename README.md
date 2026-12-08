@@ -1,12 +1,8 @@
-# Centipede — v1.2
+# Centipede — v1.3
 
-An original night-garden shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters of the
-early 1980s but built to current standards: Retina Metal rendering, a crisp 24×24 dark obsidian-slate tile grid,
-sculpted 3D toadstool mushrooms, authentic 8-bit arcade pixel art and CRT modes, particle effects, haptics and full controller support.
+A standalone native macOS arcade reimagining of the classic BBC Micro and arcade coin-op **Centipede**, built in Swift with **AppKit**, **Metal**, **AVAudioEngine**, **GameController**, and **CoreHaptics** — zero external dependencies. Features Retina Metal rendering, a crisp 24×24 dark obsidian-slate tile grid, sculpted 3D toadstool mushrooms, authentic 8-bit arcade pixel art and CRT modes, particle effects, haptics, and full controller support.
 
-You are **Lumen**, a lantern-beetle sentinel. An armoured larva chain crawls down through a
-field of glowing spore pods towards your patrol zone. Every hit on a body plate splits the chain, and every split
-plants a new pod where the plate fell.
+Classic *Centipede* arcade gameplay presented in three display modes — defend the player zone at the bottom of the mushroom field against the winding centipede, diving fleas, scurrying spiders, and mushroom-poisoning scorpions. Every body segment shot splits the centipede and leaves a new mushroom behind.
 
 ## Gallery
 
@@ -22,11 +18,12 @@ plants a new pod where the plate fell.
 
 | Release | What | Files |
 |---|---|---|
-| **v1.2** | Current version (this code) | `Centipede-v1.2-macOS-arm64.dmg`, `Centipede-v1.2-macOS-arm64.zip` |
-| **v1.1** | Previous release | `Centipede-v1.1-macOS-arm64.dmg`, `Centipede-v1.1-macOS-arm64.zip` |
+| **v1.3** | Current version (this code) | `Centipede-v1.3-macOS-arm64.dmg`, `Centipede-v1.3-macOS-arm64.zip` |
+| **v1.2** | Previous release | `Centipede-v1.2-macOS-arm64.dmg`, `Centipede-v1.2-macOS-arm64.zip` |
+| **v1.1** | Earlier release | `Centipede-v1.1-macOS-arm64.dmg`, `Centipede-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Centipede-v1.0-macOS-arm64.dmg`, `Centipede-v1.0-macOS-arm64.zip` |
 
-1. Download `Centipede-v1.2-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Centipede-v1.3-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Centipede** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
@@ -35,7 +32,7 @@ plants a new pod where the plate fell.
 
 ## Key Features
 
-- **Original cast**:
+- **Cast & scoring**:
 
   | Creature | Points | Notes |
   |---|---|---|
@@ -56,9 +53,7 @@ plants a new pod where the plate fell.
   - **Arcade CRT**: authentic 8-bit arcade pixel-art graphics overlaid with CRT scanlines, subtle RGB triad phosphor mask, phosphor bloom, and barrel curvature.
   - **8-Bit** (`G` to cycle): razor-sharp un-filtered 1980s coin-op pixel art and 8×8 bitmap typography on jet black.
 - **Art**: Lumen, the wyrm's head, plates and walking legs, sculpted 3D toadstool mushrooms (cream stalks, gills, spotted caps, and poisoned variants across four damage stages), sporedrops, stiltmites and blightmoths — plus full 8-bit pixel-art equivalents for Arcade CRT and 8-Bit modes.
-- **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays
-  thorn shots, the wyrm's rising crawl, pod bursts, healing chimes, a stiltmite hum, a blightmoth warble, an
-  original title theme and jingles.
+- **Sound**: a real-time synthesiser with warm `.triangle`, `.sine`, filtered `.warmSaw`, and LFSR-noise voices with low-pass filtering and reverb. It plays an original 3/4 forest marimba waltz theme, softened octave-lower thorn shots and chimes, the wyrm's rising pulse, pod bursts, healing chimes, a stiltmite hum, a blightmoth warble, and distinct game-over cues.
 - **High scores**: top 8 with initials, saved to `~/Library/Application Support/Centipede/highscores.json`.
 
 ## Controls
@@ -104,7 +99,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist/`):
 
 ```zsh
-./package_release.sh 1.2
+./package_release.sh 1.3
 ```
 
 ## Project Structure
@@ -122,4 +117,4 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist
 ## History
 
 v1.0 of this repository was the initial edition. v1.1 reworked the night-garden art, Metal forest-floor lighting,
-palettes, scoring, sound and music. v1.2 replaces the dithered 8-bit mode with crisp coin-op pixel art and an 8×8 bitmap font, makes Arcade CRT scanlined 8-bit, adds sculpted 3D toadstool mushrooms and a clean obsidian-slate tile floor to Modern HD, and updates the Hi-Res app icon.
+palettes, scoring, sound and music. v1.2 replaces the dithered 8-bit mode with crisp coin-op pixel art and an 8×8 bitmap font, makes Arcade CRT scanlined 8-bit, adds sculpted 3D toadstool mushrooms and a clean obsidian-slate tile floor to Modern HD, and updates the Hi-Res app icon. v1.3 introduces a warm non-square-wave synth with an original 3/4 forest marimba waltz title theme, octave-lower softened SFX, and responsive sidebars that scale cleanly on narrower windows.

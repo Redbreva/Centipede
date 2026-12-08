@@ -44,8 +44,9 @@ final class GameScene {
     private var accumulator = 0.0
     private let fixedStep = 1.0 / 120.0
 
-    // The field is 720 x 768; it sits centred in a fixed view with HUD panels either side.
+    // The field is 720 x 768; it sits centred in an 812-tall world with responsive sidebars that never overlap the arena.
     private let viewWorldHeight: Float = 812
+    private let minWorldWidth: Float = 1220
     private let cam = SIMD2<Float>(Float(GridSpec.width / 2), Float(GridSpec.height / 2))
     private var viewPoints = CGSize(width: 1440, height: 900)
     private var pixelHeight: Float = 1800
@@ -69,7 +70,12 @@ final class GameScene {
         audio.startSong(Song.title, loop: true)
     }
 
-    private var scale: Float { Float(viewPoints.height) / viewWorldHeight }
+    private var effectiveViewWorldHeight: Float {
+        let aspect = Float(max(1, viewPoints.width) / max(1, viewPoints.height))
+        return max(viewWorldHeight, minWorldWidth / max(0.2, aspect))
+    }
+
+    private var scale: Float { Float(viewPoints.height) / effectiveViewWorldHeight }
     private var arenaRect: CGRect {
         let s = CGFloat(scale)
         let left = viewPoints.width / 2 - CGFloat(GridSpec.width) / 2 * s
@@ -384,7 +390,7 @@ final class GameScene {
     func buildFrame(_ frame: FrameData) {
         frame.reset()
         let aspect = Float(viewPoints.width / max(1, viewPoints.height))
-        let viewH = viewWorldHeight, viewW = viewH * aspect
+        let viewH = effectiveViewWorldHeight, viewW = viewH * aspect
         var shakeOff = SIMD2<Float>(0, 0)
         let shake = max(effects.shake, Float(engine.screenShake) * 0.5)
         if shake > 0 { shakeOff = SIMD2(effects.r(-1, 1), effects.r(-1, 1)) * shake * 0.6 }
@@ -725,8 +731,10 @@ final class GameScene {
     // MARK: HUD
 
     private func drawHUD(into h: inout SpriteBatch, W: Float, H: Float) {
-        let s = max(0.65, min(1.6, H / 900))
+        let s = max(0.55, min(1.6, H / effectiveViewWorldHeight))
         let a = arenaRect
+        let sideW = max(1, Float(a.minX))
+        let sideS = max(0.40, min(s, (sideW - 14) / 225))
         let leftX = Float(a.minX) / 2, rightX = (Float(a.maxX) + W) / 2
         let pal = palette
         let rp = retroPalette
@@ -736,43 +744,44 @@ final class GameScene {
         let bright = isRetro ? rp.hudPrimary : color(0.95, 0.97, 0.92)
         let k: Float = isRetro ? 0.72 : 1.0
 
-        h.text("SCORE", x: leftX, y: H - 80 * s, size: 15 * s * k, style: fontBody, align: .center, color: label, tracking: 2 * s)
-        h.glowText(String(format: "%07d", engine.score), x: leftX, y: H - 118 * s, size: 28 * s * k, style: fontMono, color: bright,
-                   glowStrength: hudGlow, tracking: isRetro ? 2 * s : 0)
-        h.text("HIGH SCORE", x: leftX, y: H - 178 * s, size: 15 * s * k, style: fontBody, align: .center, color: hudP, tracking: 2 * s)
-        h.glowText(String(format: "%07d", engine.highScore), x: leftX, y: H - 214 * s, size: 24 * s * k, style: fontMono,
-                   color: isRetro ? rp.hudAccent : bright * 0.85, glowStrength: hudGlow * 0.7, tracking: isRetro ? 2 * s : 0)
+        h.text("SCORE", x: leftX, y: H - 80 * sideS, size: 15 * sideS * k, style: fontBody, align: .center, color: label, tracking: 2 * sideS)
+        h.glowText(String(format: "%07d", engine.score), x: leftX, y: H - 118 * sideS, size: 28 * sideS * k, style: fontMono, color: bright,
+                   glowStrength: hudGlow, tracking: isRetro ? 2 * sideS : 0)
+        h.text("HIGH SCORE", x: leftX, y: H - 178 * sideS, size: 15 * sideS * k, style: fontBody, align: .center, color: hudP, tracking: 2 * sideS)
+        h.glowText(String(format: "%07d", engine.highScore), x: leftX, y: H - 214 * sideS, size: 24 * sideS * k, style: fontMono,
+                   color: isRetro ? rp.hudAccent : bright * 0.85, glowStrength: hudGlow * 0.7, tracking: isRetro ? 2 * sideS : 0)
         if engine.combo > 1 {
             let pulse = 0.8 + 0.2 * sinf(Float(time) * 12)
-            h.text("CHAIN", x: leftX, y: H - 290 * s, size: 14 * s * k, style: fontBody, align: .center, color: label, tracking: 2 * s)
-            h.glowText("×\(engine.combo)", x: leftX, y: H - 350 * s, size: 52 * s * k, style: fontDisp, color: hudA * pulse,
+            h.text("CHAIN", x: leftX, y: H - 290 * sideS, size: 14 * sideS * k, style: fontBody, align: .center, color: label, tracking: 2 * sideS)
+            h.glowText("×\(engine.combo)", x: leftX, y: H - 350 * sideS, size: 52 * sideS * k, style: fontDisp, color: hudA * pulse,
                        glowStrength: hudGlow * 1.4)
         }
 
-        h.text("WAVE", x: rightX, y: H - 80 * s, size: 15 * s * k, style: fontBody, align: .center, color: label, tracking: 2 * s)
-        h.glowText("\(engine.wave)", x: rightX, y: H - 126 * s, size: 42 * s * k, style: fontDisp, color: hudA, glowStrength: hudGlow)
+        h.text("WAVE", x: rightX, y: H - 80 * sideS, size: 15 * sideS * k, style: fontBody, align: .center, color: label, tracking: 2 * sideS)
+        h.glowText("\(engine.wave)", x: rightX, y: H - 126 * sideS, size: 42 * sideS * k, style: fontDisp, color: hudA, glowStrength: hudGlow)
         if !isRetro {
-            h.text(pal.name.uppercased(), x: rightX, y: H - 156 * s, size: 13 * s, style: .body, align: .center, color: pal.podCap.tint,
-                   tracking: 2 * s)
+            h.text(pal.name.uppercased(), x: rightX, y: H - 156 * sideS, size: 13 * sideS, style: .body, align: .center, color: pal.podCap.tint,
+                   tracking: 2 * sideS)
         }
-        h.text(isRetro ? "LIVES" : "LANTERNS", x: rightX, y: H - 214 * s, size: 15 * s * k, style: fontBody, align: .center, color: label, tracking: 2 * s)
+        h.text(isRetro ? "LIVES" : "LANTERNS", x: rightX, y: H - 214 * sideS, size: 15 * sideS * k, style: fontBody, align: .center, color: label,
+               tracking: 2 * sideS)
         let n = min(engine.lives, 6)
         for i in 0..<n {
-            let lx = rightX + (Float(i) - Float(n - 1) / 2) * 30 * s
-            let ly = H - 246 * s
+            let lx = rightX + (Float(i) - Float(n - 1) / 2) * 30 * sideS
+            let ly = H - 246 * sideS
             if isRetro {
-                h.sprite("pixPlayerFill", x: lx, y: ly, w: 22 * s, h: 22 * s, color: rp.playerBody)
-                h.sprite("pixPlayerAcc", x: lx, y: ly, w: 22 * s, h: 22 * s, color: rp.playerAcc)
+                h.sprite("pixPlayerFill", x: lx, y: ly, w: 22 * sideS, h: 22 * sideS, color: rp.playerBody)
+                h.sprite("pixPlayerAcc", x: lx, y: ly, w: 22 * sideS, h: 22 * sideS, color: rp.playerAcc)
             } else {
-                h.sprite("lumen", x: lx, y: ly, w: 28 * s, h: 28 * s, color: pal.playerBody.tint)
-                h.sprite("lumenGlow", x: lx, y: ly, w: 28 * s, h: 28 * s, color: glow(color(1, 0.85, 0.45), 1.1))
+                h.sprite("lumen", x: lx, y: ly, w: 28 * sideS, h: 28 * sideS, color: pal.playerBody.tint)
+                h.sprite("lumenGlow", x: lx, y: ly, w: 28 * sideS, h: 28 * sideS, color: glow(color(1, 0.85, 0.45), 1.1))
             }
         }
 
         if let bn = banner { drawBanner(bn, into: &h, W: W, H: H, s: s) }
         if case .gameOver = engine.phase {
-            h.glowText("GAME OVER", x: W / 2, y: H / 2, size: 58 * s * k, style: fontDisp, color: hudP, glowStrength: hudGlow * 1.6,
-                       tracking: 6 * s)
+            h.glowText("GAME OVER", x: W / 2, y: H / 2, size: min(58 * s * k, Float(a.width) * 0.13), style: fontDisp, color: hudP,
+                       glowStrength: hudGlow * 1.6, tracking: 6 * s)
         }
     }
 
@@ -791,7 +800,7 @@ final class GameScene {
     // MARK: Menus
 
     private func drawMenuPanel(title: String, items: [String], into h: inout SpriteBatch, W: Float, H: Float) {
-        let s = max(0.65, min(1.6, H / 900))
+        let s = max(0.55, min(1.6, H / effectiveViewWorldHeight))
         let k: Float = isRetro ? 0.72 : 1.0
         h.rect(x: 0, y: 0, w: W, h: H, color: RGBA(0, 0, 0, isRetro ? 0.78 : 0.55))
         h.glowText(title, x: W / 2, y: H * 0.62, size: 54 * s * k, style: fontDisp,
@@ -825,28 +834,31 @@ final class GameScene {
     }
 
     private func drawTitle(into h: inout SpriteBatch, W: Float, H: Float) {
-        let s = max(0.65, min(1.6, H / 900))
+        let s = max(0.55, min(1.6, H / effectiveViewWorldHeight))
         let a = arenaRect
+        let sideW = max(1, Float(a.minX))
+        let sideS = max(0.40, min(s, (sideW - 14) / 255))
+        let menuS = min(s, Float(a.width) / 680)
         let rp = retroPalette
         h.rect(x: Float(a.minX), y: Float(a.minY), w: Float(a.width), h: Float(a.height), color: RGBA(0, 0, 0, isRetro ? 0.5 : 0.35))
-        let logoW = min(W * 0.62, 880 * s), logoH = logoW * 260 / 1200
+        let logoW = min(Float(a.width) * 0.90, 740 * s), logoH = logoW * 260 / 1200
         let ly = H * 0.8
         if isRetro {
-            h.glowText("CENTIPEDE", x: W / 2, y: ly - 16 * s, size: 54 * s, style: .pixel, color: rp.mushCap,
-                       glowStrength: hudGlow, tracking: 4 * s)
+            h.glowText("CENTIPEDE", x: W / 2, y: ly - 16 * menuS, size: min(54 * menuS, Float(a.width) * 0.085), style: .pixel,
+                       color: rp.mushCap, glowStrength: hudGlow, tracking: 4 * menuS)
         } else {
             h.sprite("dot", x: W / 2, y: ly, w: logoW * 1.4, h: logoH * 1.6, color: glow(color(0.3, 1, 0.5), 0.14))
             h.sprite("logo", x: W / 2, y: ly, w: logoW, h: logoH)
         }
-        h.text("DEFEND THE NIGHT GARDEN", x: W / 2, y: ly - logoH * 0.62, size: isRetro ? 12 * s : 17 * s, style: fontBody, align: .center,
-               color: isRetro ? rp.hudPrimary : color(0.8, 0.95, 0.85), tracking: isRetro ? 3 * s : 6 * s)
-        drawMenuItems(titleItems(), into: &h, W: W, topY: H * 0.5, s: s)
+        h.text("DEFEND THE NIGHT GARDEN", x: W / 2, y: ly - logoH * 0.62, size: isRetro ? 12 * menuS : 17 * menuS, style: fontBody,
+               align: .center, color: isRetro ? rp.hudPrimary : color(0.8, 0.95, 0.85), tracking: isRetro ? 3 * menuS : 6 * menuS)
+        drawMenuItems(titleItems(), into: &h, W: W, topY: H * 0.5, s: menuS)
 
         let leftX = Float(a.minX) / 2, rightX = (Float(a.maxX) + W) / 2
         let pal = palette
         let k: Float = isRetro ? 0.72 : 1.0
-        h.text(isRetro ? "CAST" : "THE BLIGHT", x: leftX, y: H * 0.72, size: 17 * s * k, style: fontDisp, align: .center,
-               color: isRetro ? rp.hudAccent : color(1, 0.8, 0.4), tracking: 3 * s)
+        h.text(isRetro ? "CAST" : "THE BLIGHT", x: leftX, y: H * 0.72, size: 17 * sideS * k, style: fontDisp, align: .center,
+               color: isRetro ? rp.hudAccent : color(1, 0.8, 0.4), tracking: 3 * sideS)
         if isRetro {
             let retroRows: [(String, String, Float, Float, RGBA, RGBA, String)] = [
                 ("pixHeadFill", "pixHeadAcc0", 24, 24, rp.wyrmHead, rp.wyrmHeadAcc, "Head  \(WyrmScoring.wyrmHead)"),
@@ -856,10 +868,10 @@ final class GameScene {
                 ("pixScorpionFill0", "pixScorpionAcc", 30, 22, rp.scorpionBody, rp.scorpionAcc, "Scorpion  \(WyrmScoring.blightmoth)")
             ]
             for (i, r) in retroRows.enumerated() {
-                let y = H * 0.72 - 54 * s - Float(i) * 52 * s
-                h.sprite(r.0, x: leftX - 96 * s, y: y + 4 * s, w: r.2 * s, h: r.3 * s, color: r.4)
-                h.sprite(r.1, x: leftX - 96 * s, y: y + 4 * s, w: r.2 * s, h: r.3 * s, color: r.5)
-                h.text(r.6, x: leftX - 66 * s, y: y, size: 11 * s, style: .pixel, color: rp.hudPrimary)
+                let y = H * 0.72 - 54 * sideS - Float(i) * 52 * sideS
+                h.sprite(r.0, x: leftX - 96 * sideS, y: y + 4 * sideS, w: r.2 * sideS, h: r.3 * sideS, color: r.4)
+                h.sprite(r.1, x: leftX - 96 * sideS, y: y + 4 * sideS, w: r.2 * sideS, h: r.3 * sideS, color: r.5)
+                h.text(r.6, x: leftX - 66 * sideS, y: y, size: 11 * sideS, style: .pixel, color: rp.hudPrimary)
             }
         } else {
             let rows: [(String, String?, Float, RGBA, String)] = [
@@ -871,27 +883,27 @@ final class GameScene {
                 ("blightmoth0", "blightmothGlow", 40, pal.blightmothColor.tint, "Blightmoth   \(WyrmScoring.blightmoth)")
             ]
             for (i, r) in rows.enumerated() {
-                let y = H * 0.72 - 54 * s - Float(i) * 52 * s
-                h.sprite(r.0, x: leftX - 90 * s, y: y + 6 * s, w: r.2 * s, h: r.2 * s, color: r.3)
-                if let g = r.1 { h.sprite(g, x: leftX - 90 * s, y: y + 6 * s, w: r.2 * s, h: r.2 * s, color: glow(r.3, 1.3)) }
-                h.text(r.4, x: leftX - 60 * s, y: y, size: 16 * s, style: .body, color: color(0.88, 0.94, 0.9))
+                let y = H * 0.72 - 54 * sideS - Float(i) * 52 * sideS
+                h.sprite(r.0, x: leftX - 90 * sideS, y: y + 6 * sideS, w: r.2 * sideS, h: r.2 * sideS, color: r.3)
+                if let g = r.1 { h.sprite(g, x: leftX - 90 * sideS, y: y + 6 * sideS, w: r.2 * sideS, h: r.2 * sideS, color: glow(r.3, 1.3)) }
+                h.text(r.4, x: leftX - 60 * sideS, y: y, size: 16 * sideS, style: .body, color: color(0.88, 0.94, 0.9))
             }
         }
-        h.text("Chain wyrm hits for up to ×\(WyrmScoring.maxCombo).", x: leftX, y: H * 0.72 - 330 * s, size: isRetro ? 8.5 * s : 13 * s,
+        h.text("Chain wyrm hits for up to ×\(WyrmScoring.maxCombo).", x: leftX, y: H * 0.72 - 330 * sideS, size: isRetro ? 8.5 * sideS : 13 * sideS,
                style: fontBody, align: .center, color: color(0.7, 0.8, 0.74))
-        h.text("Blightmoths sour the pods they touch.", x: leftX, y: H * 0.72 - 350 * s, size: isRetro ? 8.5 * s : 13 * s,
+        h.text("Blightmoths sour the pods they touch.", x: leftX, y: H * 0.72 - 350 * sideS, size: isRetro ? 8.5 * sideS : 13 * sideS,
                style: fontBody, align: .center, color: color(0.7, 0.8, 0.74))
 
         if Int(time / 8) % 2 == 1 {
-            h.text("TOP KEEPERS", x: rightX, y: H * 0.72, size: 17 * s * k, style: fontDisp, align: .center,
-                   color: isRetro ? rp.hudAccent : color(1, 0.8, 0.4), tracking: 3 * s)
+            h.text("TOP KEEPERS", x: rightX, y: H * 0.72, size: 17 * sideS * k, style: fontDisp, align: .center,
+                   color: isRetro ? rp.hudAccent : color(1, 0.8, 0.4), tracking: 3 * sideS)
             for (i, e) in engine.highScoreStore.entries.prefix(8).enumerated() {
-                let y = H * 0.72 - 34 * s - Float(i) * 26 * s
-                h.text("\(i + 1). \(e.initials)", x: rightX - 100 * s, y: y, size: 16 * s * k, style: fontMono, color: color(0.85, 0.92, 0.88))
-                h.text("\(e.score)", x: rightX + 100 * s, y: y, size: 16 * s * k, style: fontMono, align: .right, color: color(0.85, 0.92, 0.88))
+                let y = H * 0.72 - 34 * sideS - Float(i) * 26 * sideS
+                h.text("\(i + 1). \(e.initials)", x: rightX - 100 * sideS, y: y, size: 16 * sideS * k, style: fontMono, color: color(0.85, 0.92, 0.88))
+                h.text("\(e.score)", x: rightX + 100 * sideS, y: y, size: 16 * sideS * k, style: fontMono, align: .right, color: color(0.85, 0.92, 0.88))
             }
         } else {
-            drawControls(into: &h, x: rightX, y: H * 0.72, s: s)
+            drawControls(into: &h, x: rightX, y: H * 0.72, s: sideS)
         }
         h.text("M mute   G display   F full screen   Esc pause", x: W / 2, y: 22 * s, size: isRetro ? 9.5 * s : 13 * s,
                style: fontBody, align: .center, color: color(0.5, 0.58, 0.54), tracking: 1 * s)
@@ -919,7 +931,7 @@ final class GameScene {
 
     private func drawInitials(into h: inout SpriteBatch, W: Float, H: Float) {
         guard case let .highScoreEntry(state) = engine.phase else { return }
-        let s = max(0.65, min(1.6, H / 900))
+        let s = max(0.55, min(1.6, H / effectiveViewWorldHeight))
         let k: Float = isRetro ? 0.72 : 1.0
         h.rect(x: 0, y: 0, w: W, h: H, color: RGBA(0, 0, 0, isRetro ? 0.75 : 0.5))
         h.glowText("NEW HIGH SCORE", x: W / 2, y: H * 0.68, size: 48 * s * k, style: fontDisp, color: color(1, 0.85, 0.4),
