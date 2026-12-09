@@ -124,15 +124,9 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
     // Danger pulse along patrol border when the centipede enters the bottom zone
     col += float3(0.55, 0.06, 0.08) * u.level.w * (0.5 + 0.5 * sin(t * 8.0)) * 0.08 * zone;
 
-    // Crisp slate HUD side panels outside the arena, framed with a sharp thin neon rail
+    // Outside the play field: plain black (no panels, no border rail).
     float outside = max(max(-w.x, w.x - arena.x), max(-w.y, w.y - arena.y));
-    if (outside > 0.0) {
-        float2 g = fract(w / 48.0);
-        float3 panel = u.cave.rgb * 0.68 + u.edge.rgb * 0.025 * (step(g.x, 0.02) + step(g.y, 0.02));
-        col = mix(col * 0.3, panel, smoothstep(0.0, 2.0, outside));
-    }
-    float rail = exp(-abs(outside) / 0.85) * 0.85;
-    col += u.edge.rgb * rail;
+    if (outside > 0.0) { return float4(0, 0, 0, 1); }
     return float4(col, 1.0);
 }
 
@@ -238,28 +232,8 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
     float2 res = u.res.xy;
 
     if (mode == 2) {
-        // Pure razor-sharp 8-bit arcade image on jet black (no dither, no grain, no bloom)
+        // BBC Micro: the pure, razor-sharp pixel image on jet black (no dither, no grain, no bloom)
         float3 col = clamp(scene.sample(s, uv).rgb + u.flash.rgb, 0.0, 1.0);
-        return float4(col * u.a.w, 1.0);
-    }
-
-    if (mode == 1) {
-        // Arcade CRT: 8-bit graphics + subtle barrel curvature, phosphor bloom, scanlines & triad mask
-        float2 cc = uv * 2.0 - 1.0;
-        cc *= 1.0 + dot(cc, cc) * float2(0.018, 0.028);
-        uv = cc * 0.5 + 0.5;
-        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return float4(0, 0, 0, 1); }
-
-        float3 col = scene.sample(s, uv).rgb + bloom.sample(s, uv).rgb * u.a.y + u.flash.rgb;
-        col = aces(col * 1.12);
-        float2 v = uv - 0.5;
-        col *= 1.0 - dot(v, v) * 0.36;
-        float scanCount = min(res.y, 1200.0);
-        float line = sin(uv.y * scanCount * 3.14159 / 2.2) * 0.5 + 0.5;
-        col *= 0.68 + 0.32 * line;
-        int m = int(floor(in.position.x)) % 3;
-        float3 mask = m == 0 ? float3(1.0, 0.88, 0.88) : (m == 1 ? float3(0.88, 1.0, 0.88) : float3(0.88, 0.88, 1.0));
-        col *= mask * 1.09;
         return float4(col * u.a.w, 1.0);
     }
 

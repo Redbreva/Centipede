@@ -186,7 +186,6 @@ enum Art {
         add("flare", 256, 256, CGSize(width: 1, height: 1), drawFlare)
         add("beam", 64, 64, CGSize(width: 1, height: 1), drawBeam)
         add("bolt", 128, 48, CGSize(width: 8, height: 3), drawBolt)
-        add("reticle", 160, 160, CGSize(width: 100, height: 100), drawReticle)
         for i in 0..<4 {
             add("debris\(i)", 96, 96, CGSize(width: 20, height: 20)) { ctx in drawChitin(ctx, seed: i) }
         }
@@ -246,15 +245,6 @@ enum Art {
         ctx.scaleBy(x: 1, y: 3.0 / 8.0)
         radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0.6), rgb(1, 1, 1, 0)], center: CGPoint(x: 4, y: 4), radius: 4, locations: [0, 0.35, 1])
         ctx.restoreGState()
-    }
-
-    static func drawReticle(_ ctx: CGContext) {
-        stroke(ctx, circle(50, 50, 30), rgb(1, 1, 1, 0.9), 3)
-        for k in 0..<4 {
-            let a = CGFloat(k) * .pi / 2
-            line(ctx, (50 + cos(a) * 36, 50 + sin(a) * 36), (50 + cos(a) * 46, 50 + sin(a) * 46), rgb(1, 1, 1, 0.9), 4)
-        }
-        fill(ctx, circle(50, 50, 3), rgb(1, 1, 1))
     }
 
     static func drawDebris(_ ctx: CGContext, seed: Int) {

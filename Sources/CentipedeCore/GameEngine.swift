@@ -26,7 +26,7 @@ public final class GameEngine {
     public private(set) var nextExtraLifeScore: Int = WyrmScoring.extraLifeInterval
 
     public private(set) var grid: [[Pod?]]
-    public private(set) var playerPos: Vec2 = GridSpec.tileCenter(col: 14, row: 29)
+    public private(set) var playerPos: Vec2 = GridSpec.tileCenter(col: GridSpec.centerCol, row: 29)
     public private(set) var thorns: [Thorn] = []
     public private(set) var segments: [WyrmSegment] = []
     public private(set) var sporedrop: Sporedrop?
@@ -105,7 +105,7 @@ public final class GameEngine {
         extraLifeFlashTimer = 0
         clearTransientEntities()
         resetGridAndSeed()
-        playerPos = GridSpec.tileCenter(col: 14, row: 29)
+        playerPos = GridSpec.tileCenter(col: GridSpec.centerCol, row: 29)
         spawnWaveWyrm(wave: 1)
         sporedropCooldown = 3.0
         stiltmiteSpawnTimer = 5.0
@@ -121,6 +121,17 @@ public final class GameEngine {
         wave = 1
         spawnWaveWyrm(wave: 1)
         phase = .title
+    }
+
+    /// Ends a game early (the F11 key). Returns true when the score makes the high-score table, and the
+    /// initials are to be entered; otherwise the caller goes back to the title.
+    @discardableResult
+    public func endGameEarly() -> Bool {
+        isPaused = false
+        guard highScoreStore.qualifies(score: score) else { return false }
+        clearTransientEntities()
+        phase = .highScoreEntry(HighScoreEntryState(score: score, wave: wave))
+        return true
     }
 
     public func togglePause() {
@@ -239,7 +250,7 @@ public final class GameEngine {
                 // Extra solo head anti-stall when wyrm reaches player zone
                 if segments.contains(where: { $0.row >= GridSpec.playerZoneMinRow }) {
                     playerZoneExtraHeadTimer -= dt
-                    if playerZoneExtraHeadTimer <= 0 && segments.count < 22 {
+                    if playerZoneExtraHeadTimer <= 0 && segments.count < 22 + GridSpec.wyrmLength - 12 {
                         playerZoneExtraHeadTimer = 6.0
                         let fromLeft = Bool.random()
                         let col = fromLeft ? 0 : (GridSpec.cols - 1)
@@ -408,12 +419,14 @@ public final class GameEngine {
     private func seedInitialPods() {
         var placed = 0
         var attempts = 0
-        while placed < 46 && attempts < 400 {
+        // 46 pods on the classic 30-column field, scaled with the field's area.
+        let target = Int((46.0 * GridSpec.widthFactor).rounded())
+        while placed < target && attempts < target * 9 {
             attempts += 1
             let col = Int.random(in: 0..<GridSpec.cols)
             let row = Int.random(in: 2...28)
             // Keep player initial spawn tile & immediate column clear
-            if row >= 27 && (col == 14 || col == 15) { continue }
+            if row >= 27 && abs(col - GridSpec.centerCol) <= 1 { continue }
             if grid[row][col] == nil {
                 grid[row][col] = Pod(hp: 4, isPoisoned: false)
                 placed += 1
@@ -441,12 +454,12 @@ public final class GameEngine {
         segments.removeAll()
         let cycleIndex = (max(1, wave) - 1) % 12
         let soloHeads = cycleIndex
-        let chainLength = 12 - soloHeads
+        let chainLength = GridSpec.wyrmLength - soloHeads
         let baseSpeed = wyrmBaseSpeed(forWave: wave)
 
         // Main chain starts at top center moving left or right
         let chainId = allocateChainId()
-        let startCol = 14
+        let startCol = GridSpec.centerCol
         let dir = Bool.random() ? 1 : -1
         for i in 0..<chainLength {
             segments.append(
@@ -559,7 +572,7 @@ public final class GameEngine {
             wyrmStepSoundTimer -= dt
             if wyrmStepSoundTimer <= 0 {
                 wyrmStepSoundTimer = 0.085
-                let pitch = Float(min(1.6, 0.8 + Double(12 - min(12, segments.count)) * 0.06))
+                let pitch = Float(min(1.6, 0.8 + Double(GridSpec.wyrmLength - min(GridSpec.wyrmLength, segments.count)) * 0.06 * 12 / Double(GridSpec.wyrmLength)))
                 pendingSoundEvents.append(.wyrmStep(pitch: pitch))
             }
         }
@@ -630,7 +643,7 @@ public final class GameEngine {
             }
         } else if wave >= 2 {
             sporedropCooldown -= dt
-            if sporedropCooldown <= 0 && podCountInPlayerZone() < 5 {
+            if sporedropCooldown <= 0 && podCountInPlayerZone() < Int((5 * GridSpec.widthFactor).rounded()) {
                 let col = Int.random(in: 1..<(GridSpec.cols - 1))
                 let startPos = GridSpec.tileCenter(col: col, row: GridSpec.fieldMinRow)
                 sporedrop = Sporedrop(id: allocateId(), pos: startPos, speed: 215.0 + Double(wave) * 8.0, hp: 2)
@@ -904,7 +917,7 @@ public final class GameEngine {
     private func finishDeathCycle() {
         lives -= 1
         if lives > 0 {
-            playerPos = GridSpec.tileCenter(col: 14, row: 29)
+            playerPos = GridSpec.tileCenter(col: GridSpec.centerCol, row: 29)
             spawnWaveWyrm(wave: wave)
             sporedropCooldown = 3.0
             stiltmiteSpawnTimer = 5.0

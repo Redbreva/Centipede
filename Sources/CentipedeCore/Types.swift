@@ -1,11 +1,18 @@
 import Foundation
 
 public enum GridSpec {
-    public static let cols = 30
+    /// A landscape field (47 x 32 cells of 24 units) that fills the 4:3 picture's width between its score bands.
+    public static let cols = 47
     public static let rows = 32
     public static let tileSize: Double = 24.0
-    public static let width: Double = Double(cols) * tileSize   // 720.0
+    public static let width: Double = Double(cols) * tileSize   // 1128.0
     public static let height: Double = Double(rows) * tileSize  // 768.0
+    /// The middle column, where Lumen starts and the wyrm enters.
+    public static let centerCol = cols / 2
+    /// How much wider the field is than the classic 30-column one; counts that fill the field scale by it.
+    public static let widthFactor = Double(cols) / 30.0
+    /// The first wave's wyrm: 12 segments on a 30-column field, kept in proportion to the width (19).
+    public static let wyrmLength = Int((12.0 * widthFactor).rounded())
 
     public static let hudRows = 1
     public static let fieldMinRow = 1

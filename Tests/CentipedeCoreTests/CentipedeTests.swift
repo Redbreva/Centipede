@@ -133,7 +133,7 @@ final class CentipedeTests: XCTestCase {
         let engine = GameEngine(highScoreStore: store)
         engine.clearAllForTesting()
         engine.spawnTestWyrm(length: 1, startCol: 0, row: 1, dirX: 1, speed: 0)
-        engine.setPlayerPosition(GridSpec.tileCenter(col: 14, row: 29))
+        engine.setPlayerPosition(GridSpec.tileCenter(col: GridSpec.centerCol, row: 29))
 
         // Far stiltmite (> 190 px)
         let farPos = Vec2(100, 560)
@@ -195,7 +195,7 @@ final class CentipedeTests: XCTestCase {
         engine.setPodForTesting(col: 9, row: 10, hp: 3, isPoisoned: false)
 
         // Trigger death via colliding wyrm
-        engine.spawnTestWyrm(length: 1, startCol: 14, row: 29, dirX: 1, speed: 0)
+        engine.spawnTestWyrm(length: 1, startCol: GridSpec.centerCol, row: 29, dirX: 1, speed: 0)
         // Put player directly at wyrm position
         engine.setPlayerPosition(engine.segments[0].pos)
         engine.update(dt: 1.0 / 60.0)
@@ -219,8 +219,8 @@ final class CentipedeTests: XCTestCase {
         XCTAssertEqual(engine.score, WyrmScoring.podRegen * 2)
 
         // Lose final life -> enters highScoreEntry (since score > 0) or gameOver
-        engine.spawnTestWyrm(length: 1, startCol: 14, row: 29, dirX: 1, speed: 0)
-        engine.setPlayerPosition(GridSpec.tileCenter(col: 14, row: 29))
+        engine.spawnTestWyrm(length: 1, startCol: GridSpec.centerCol, row: 29, dirX: 1, speed: 0)
+        engine.setPlayerPosition(GridSpec.tileCenter(col: GridSpec.centerCol, row: 29))
         var ended = false
         for _ in 0..<240 {
             engine.update(dt: 1.0 / 60.0)
@@ -273,7 +273,31 @@ final class CentipedeTests: XCTestCase {
         }
         XCTAssertEqual(engine.phase, .playing)
         XCTAssertEqual(engine.wave, 2)
-        XCTAssertEqual(engine.segments.count, 12)
+        XCTAssertEqual(engine.segments.count, GridSpec.wyrmLength)
+    }
+
+    func testLandscapeFieldSeedsPodsAndWyrmInProportion() {
+        let (store, dir) = makeTempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        // The field is landscape, and the counts that fill it scale with its width.
+        XCTAssertGreaterThan(GridSpec.width, GridSpec.height)
+        XCTAssertEqual(GridSpec.wyrmLength, Int((12.0 * Double(GridSpec.cols) / 30.0).rounded()))
+
+        let engine = GameEngine(highScoreStore: store)
+        engine.startNewGame()
+        var pods = 0
+        for row in 0..<GridSpec.rows {
+            for col in 0..<GridSpec.cols where engine.grid[row][col] != nil {
+                pods += 1
+                XCTAssertTrue((2...28).contains(row), "pods are seeded between rows 2 and 28")
+                if row >= 27 { XCTAssertGreaterThan(abs(col - GridSpec.centerCol), 1, "Lumen's start stays clear") }
+            }
+        }
+        XCTAssertEqual(pods, Int((46.0 * GridSpec.widthFactor).rounded()))
+        XCTAssertEqual(engine.segments.count, GridSpec.wyrmLength)
+        XCTAssertTrue(engine.segments.allSatisfy { $0.col == GridSpec.centerCol && $0.row == GridSpec.fieldMinRow })
+        XCTAssertEqual(engine.playerPos, GridSpec.tileCenter(col: GridSpec.centerCol, row: 29))
     }
 
     func testHighScoreStorePersistsSortsAndCapsAtEight() {

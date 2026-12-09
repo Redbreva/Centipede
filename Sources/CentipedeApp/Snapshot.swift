@@ -17,13 +17,18 @@ enum Snapshot {
         audio.masterMuted = true
         let input = InputManager()
         let scene = GameScene(renderer: renderer, audio: audio, input: input)
-        let points = CGSize(width: 1440, height: 900)
-        let px = (w: 1920, h: 1200)
-        scene.debugSetView(points, pixelHeight: CGFloat(px.h))
+        // The BBC frame at 2x: a 2048 x 1536 picture over the 128-pixel strip.
+        let points = FrameLayout.logical
+        let px = (w: 2048, h: 1664)
+        let layout = FrameLayout.fit(points)
+        scene.debugSetView(layout.picture.size, pixelHeight: layout.picture.height * 2)
+        scene.stripRect = layout.strip
+        scene.hostViewSize = points
         let frame = FrameData()
 
         func shoot(_ name: String) {
             scene.buildFrame(frame)
+            frame.picturePx = layout.picturePixels(viewSize: points, targetWidth: px.w, targetHeight: px.h)
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: renderer.outputFormat, width: px.w, height: px.h, mipmapped: false)
             d.usage = [.renderTarget, .shaderRead]
             d.storageMode = .shared
@@ -47,8 +52,17 @@ enum Snapshot {
 
         scene.debugAdvanceTitle(3)
         shoot("00_title")
-        scene.debugAdvanceTitle(8)
-        shoot("01_title_scores")
+        scene.pressKey(5)
+        shoot("06_high_scores")
+        scene.pressKey(6)
+        shoot("07_controls")
+        scene.pressKey(7)
+        shoot("08_scoring")
+        scene.displayMode = .micro
+        shoot("08b_scoring_micro")
+        scene.pressKey(7)
+        shoot("01_title_micro")
+        scene.displayMode = .modern
 
         // Wave 1: Lumen firing up into the advancing wyrm
         scene.startGame()
@@ -60,16 +74,14 @@ enum Snapshot {
 
         // Mid-fight with a stiltmite, sporedrop and blightmoth all out
         let e = scene.engine
-        e.spawnTestStiltmite(pos: Vec2(200, 640))
-        e.spawnTestSporedrop(pos: Vec2(480, 200))
-        e.spawnTestBlightmoth(row: 12, pos: GridSpec.tileCenter(col: 4, row: 12), vx: 120)
+        e.spawnTestStiltmite(pos: Vec2(380, 640))
+        e.spawnTestSporedrop(pos: Vec2(760, 200))
+        e.spawnTestBlightmoth(row: 12, pos: GridSpec.tileCenter(col: 10, row: 12), vx: 120)
         pi.dx = -0.4
         scene.debugPump(input: pi, seconds: 0.9)
         shoot("03_creatures")
-        scene.displayMode = .crt
-        shoot("03b_arcade_crt")
         scene.displayMode = .micro
-        shoot("03c_8bit")
+        shoot("03b_creatures_micro")
         scene.displayMode = .modern
 
         // A later wave and palette
@@ -81,12 +93,13 @@ enum Snapshot {
         scene.debugPump(input: pi, seconds: 2.0)
         shoot("05_wave6")
 
-        scene.displayMode = .crt
-        shoot("10_crt")
         scene.displayMode = .micro
         shoot("11_micro")
         scene.displayMode = .modern
         scene.debugPause()
         shoot("12_pause")
+        scene.displayMode = .micro
+        shoot("12b_pause_micro")
+        scene.displayMode = .modern
     }
 }
