@@ -1,4 +1,5 @@
 import AppKit
+import BBCController
 import CoreHaptics
 import GameController
 import CentipedeCore
@@ -12,17 +13,7 @@ enum InputDevice {
 
 /// How the player plays besides the keyboard, chosen with F8: keyboard only (the default), or the mouse or a
 /// joystick / game controller as well. The keyboard always works.
-enum ControlMode: String {
-    case keys, mouse, joystick
-
-    var title: String {
-        switch self {
-        case .keys: return "KEYS"
-        case .mouse: return "MOUSE"
-        case .joystick: return "JOYSTICK"
-        }
-    }
-}
+typealias ControlMode = BBCControlMode
 
 /// One frame of player intent.
 struct PlayerInput {
@@ -62,6 +53,9 @@ final class InputManager {
     private var mouseAimActive = false
 
     // Controller
+    let controllerMonitor = BBCControllerMonitor()
+    var hasController: Bool { controllerMonitor.hasController }
+    var controllerBattery: BBCControllerBattery? { controllerMonitor.battery }
     private weak var controller: GCController?
     private var prevButtons: [String: Bool] = [:]
     private var haptics: CHHapticEngine?
@@ -82,8 +76,8 @@ final class InputManager {
     }
 
     private func pickController() {
-        let pads = GCController.controllers().filter { $0.extendedGamepad != nil }
-        let pick = GCController.current.flatMap { c in pads.contains(c) ? c : nil } ?? pads.first
+        controllerMonitor.refreshController()
+        let pick = controllerMonitor.controller
         if pick !== controller {
             controller = pick
             controllerName = pick?.vendorName
@@ -211,7 +205,7 @@ final class InputManager {
         if mouseLeft || mouseRight || forceClick { s.fire = true }
 
         // Controller: analogue stick or D-pad; most face buttons and triggers fire.
-        if controllerEnabled, let pad = controller?.extendedGamepad {
+        if controllerEnabled, let pad = controllerMonitor.extendedGamepad {
             var used = false
             var x = Double(pad.leftThumbstick.xAxis.value), y = Double(pad.leftThumbstick.yAxis.value)
             if (x * x + y * y).squareRoot() < 0.15 { x = 0; y = 0 } else { used = true }
@@ -244,7 +238,7 @@ final class InputManager {
         m.back = wasPressed(K.esc)
         m.pause = wasPressed(K.esc) || wasPressed(K.p)
 
-        if controllerEnabled, let pad = controller?.extendedGamepad {
+        if controllerEnabled, let pad = controllerMonitor.extendedGamepad {
             func edge(_ key: String, _ now: Bool) -> Bool {
                 let was = prevButtons[key] ?? false
                 prevButtons[key] = now
@@ -313,7 +307,7 @@ final class InputManager {
             try? p.sendParameters([CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: rumble, relativeTime: 0)],
                                   atTime: CHHapticTimeImmediate)
         }
-        guard let c = controller else { return }
+        guard let c = controllerMonitor.controller else { return }
         // Light bar: fuel green → amber → red; flashing red during meltdown.
         var col: SIMD3<Float>
         if alarm {
