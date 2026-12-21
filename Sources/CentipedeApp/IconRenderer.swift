@@ -1,35 +1,19 @@
 import AppKit
+import BBCIconMask
 import CoreGraphics
-import ImageIO
-import UniformTypeIdentifiers
 
 /// Draws the 1024px macOS app icon directly from the game's Hi-Res art (`CentipedeApp --icon <file.png>`).
 enum IconRenderer {
     static func write(to path: String) {
-        let size = 1024
         let cs = CGColorSpace(name: CGColorSpace.sRGB)!
-        guard let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
-        let S = CGFloat(size)
-        let inset: CGFloat = 100
-        let tile = CGRect(x: inset, y: inset, width: S - inset * 2, height: S - inset * 2)
-        let shape = CGPath(roundedRect: tile, cornerWidth: 185, cornerHeight: 185, transform: nil)
+        let S = CGFloat(BBCIconMask.canvasSize)
+        BBCIconMask.render(to: URL(fileURLWithPath: path), backgroundColor: Art.rgb(0.03, 0.05, 0.07)) { ctx, tile in
+            let inset = tile.minX
+            let shape = BBCIconMask.squirclePath(in: tile)
 
-        // Soft icon drop shadow
-        ctx.saveGState()
-        ctx.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: Art.rgb(0, 0, 0, 0.55))
-        ctx.addPath(shape)
-        ctx.setFillColor(Art.rgb(0.03, 0.05, 0.07))
-        ctx.fillPath()
-        ctx.restoreGState()
-
-        ctx.saveGState()
-        ctx.addPath(shape)
-        ctx.clip()
-
-        // 1. Crisp Hi-Res obsidian-slate tile floor (zero mist/haze)
-        Art.linear(ctx, shape, [Art.rgb(0.03, 0.05, 0.07), Art.rgb(0.04, 0.07, 0.09), Art.rgb(0.02, 0.035, 0.05)],
-                   CGPoint(x: inset, y: S - inset), CGPoint(x: S - inset, y: inset), locations: [0, 0.5, 1])
+            // 1. Crisp Hi-Res obsidian-slate tile floor (zero mist/haze)
+            Art.linear(ctx, shape, [Art.rgb(0.03, 0.05, 0.07), Art.rgb(0.04, 0.07, 0.09), Art.rgb(0.02, 0.035, 0.05)],
+                       CGPoint(x: inset, y: S - inset), CGPoint(x: S - inset, y: inset), locations: [0, 0.5, 1])
 
         let cell: CGFloat = 76
         var rng = SplitMix(seed: 29)
@@ -60,11 +44,6 @@ enum IconRenderer {
             Art.line(ctx, (dx, patrolY), (dx + 22, patrolY), Art.rgb(0.32, 0.92, 0.82, 0.38), 3.0)
             dx += 42
         }
-
-        // Crisp glowing teal arena inner rail (matches MODERN HD arena frame)
-        let innerBorder = CGPath(roundedRect: tile.insetBy(dx: 16, dy: 16), cornerWidth: 168, cornerHeight: 168, transform: nil)
-        Art.stroke(ctx, innerBorder, Art.rgb(0.28, 0.95, 0.82, 0.25), 9)
-        Art.stroke(ctx, innerBorder, Art.rgb(0.45, 0.96, 0.86, 0.90), 3.2)
 
         // Exact premultiplied RGB-multiply sprite compositor (matches Metal tex.sample * in.color)
         func drawSprite(pxSize: (Int, Int) = (200, 200), design: CGSize = CGSize(width: 40, height: 40),
@@ -163,15 +142,6 @@ enum IconRenderer {
                    center: CGPoint(x: lumenPt.x, y: lumenPt.y - 12), radius: 108)
         drawSprite(at: lumenPt, scale: 4.6, tint: lumenTint, Art.drawLumen)
         drawSprite(at: lumenPt, scale: 4.6, tint: (1.0, 0.90, 0.50), Art.drawLumenGlow)
-
-        ctx.restoreGState()
-        Art.stroke(ctx, shape, Art.rgb(1, 1, 1, 0.14), 4)
-
-        guard let img = ctx.makeImage() else { return }
-        let url = URL(fileURLWithPath: path)
-        if let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) {
-            CGImageDestinationAddImage(dest, img, nil)
-            CGImageDestinationFinalize(dest)
         }
     }
 }

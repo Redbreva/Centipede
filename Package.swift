@@ -17,11 +17,14 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.0.1"),
+        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.1.1"),
     ],
     targets: [
         .target(
             name: "CentipedeCore",
+            dependencies: [
+                .product(name: "BBCHighScores", package: "BBCGameKit"),
+            ],
             path: "Sources/CentipedeCore"
         ),
         .executableTarget(
@@ -30,6 +33,8 @@ let package = Package(
                 "CentipedeCore",
                 .product(name: "BBCController", package: "BBCGameKit"),
                 .product(name: "BBCFrame", package: "BBCGameKit"),
+                .product(name: "BBCIconMask", package: "BBCGameKit"),
+                .product(name: "BBCAppShell", package: "BBCGameKit"),
             ],
             path: "Sources/CentipedeApp",
             linkerSettings: [
