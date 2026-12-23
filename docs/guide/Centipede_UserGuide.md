@@ -1,6 +1,6 @@
 ---
 title: Centipede
-subtitle: macOS Native Edition — Version 1.5
+subtitle: macOS Native Edition — Version 1.6
 cover: ../03_creatures.png
 cover_alt: Centipede Wave 1 Moonlit Glade in Hi-Res
 palette: 2E5016 5B8C2A EAF3DE
@@ -89,7 +89,7 @@ The keyboard always works. When on the title screen or paused, press **F8** to c
 
 # Display, Audio & Saves
 
-- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (crisp bevelled obsidian-slate tile floor, sculpted 3D mushrooms, dynamic lantern lighting, HDR bloom) and **BBC Micro** (unfiltered 8-bit pixel sprites, 8×8 bitmap font, and MODE 2 block-letter title screen).
+- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (crisp bevelled obsidian-slate tile floor, sculpted 3D mushrooms, dynamic lantern lighting, HDR bloom) and **BBC Micro** (unfiltered 8-bit pixel sprites, 8×8 bitmap font, and MODE 2 block-letter title screen). The first time you play, the game starts in the BBC Micro picture; after that it starts in whichever you used last.
 - **Audio:** Real-time stereo synthesis with warm triangle, sine, filtered warm-saw, and LFSR-noise voices through hall reverb, featuring a gentle 3/4 forest marimba waltz theme and softened octave-lower effects.
 - **High Scores:** Top 8 scores with initials are saved automatically to `~/Library/Application Support/Centipede/highscores.json`.
 
