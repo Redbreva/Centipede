@@ -1,4 +1,4 @@
-# Centipede — v1.4
+# Centipede — v1.5
 
 A standalone native macOS arcade reimagining of the classic BBC Micro and arcade coin-op **Centipede**, built in Swift with **AppKit**, **Metal**, **AVAudioEngine**, **GameController**, and **CoreHaptics** — zero external dependencies. Features Retina Metal rendering, a crisp dark obsidian-slate tile floor, sculpted 3D toadstool mushrooms, an authentic BBC Micro 8-bit picture, particle effects, haptics, and full controller support.
 
@@ -19,20 +19,28 @@ Classic *Centipede* arcade gameplay, played in a fixed 4:3 picture over a strip 
 
 | Release | What | Files |
 |---|---|---|
-| **v1.4** | Current version (this code): the BBC frame and function-key strip | `Centipede-v1.4-macOS-arm64.dmg`, `Centipede-v1.4-macOS-arm64.zip` |
+| **v1.5** | Controller pause and low-battery warning (this code) | `Centipede-v1.5-macOS-arm64.dmg`, `Centipede-v1.5-macOS-arm64.zip` |
+| **v1.4** | The BBC frame and function-key strip | `Centipede-v1.4-macOS-arm64.dmg`, `Centipede-v1.4-macOS-arm64.zip` |
 | **v1.3** | Warm synth and forest waltz theme | `Centipede-v1.3-macOS-arm64.dmg`, `Centipede-v1.3-macOS-arm64.zip` |
 | **v1.2** | 3D mushrooms, 8-Bit & Arcade CRT modes | `Centipede-v1.2-macOS-arm64.dmg`, `Centipede-v1.2-macOS-arm64.zip` |
 | **v1.1** | Earlier release | `Centipede-v1.1-macOS-arm64.dmg`, `Centipede-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Centipede-v1.0-macOS-arm64.dmg`, `Centipede-v1.0-macOS-arm64.zip` |
 
-1. Download `Centipede-v1.4-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Centipede-v1.5-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Centipede** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
 
-## What's New in v1.4
+## What's New in v1.5
+
+- **Losing the controller pauses the game**, and the pause screen says when it has reconnected. `Space` or `F1` carries on with the keyboard.
+- **Low-battery warning** for the controller.
+- **A clearer pause screen**, showing which controls are chosen and that `F11` ends the game.
+- **App icon** without its border ring.
+
+## What Was New in v1.4
 
 - **The BBC frame**: a fixed 4:3 picture (1024 × 768) over a strip of twelve red BBC function keys. The window is 1024 × 832 and keeps its shape when resized, with black bars round it. The side panels, the grid and the in-game menus have gone.
 - **A wider garden**: the field is now landscape and fills the picture — 47 columns instead of 30, 72 starting mushrooms and a 19-segment first wyrm, with the same cell size and speed.
@@ -131,7 +139,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist/`):
 
 ```zsh
-./package_release.sh 1.4
+./package_release.sh 1.5
 ```
 
 ## Project Structure

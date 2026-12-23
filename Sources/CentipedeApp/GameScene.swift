@@ -281,7 +281,8 @@ final class GameScene {
         audio.tractorOn = false
         audio.alarmOn = false
         let m = input.menu()
-        if m.pause || m.back { resume() }
+        // The drop-out screen offers Space for the keys
+        if m.pause || m.back || (controllerSession.pauseBanner == .disconnected && m.confirm) { resume() }
     }
 
     private func updateEntry(_ dt: Double) {

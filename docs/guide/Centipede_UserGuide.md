@@ -1,6 +1,6 @@
 ---
 title: Centipede
-subtitle: macOS Native Edition — Version 1.4
+subtitle: macOS Native Edition — Version 1.5
 cover: ../03_creatures.png
 cover_alt: Centipede Wave 1 Moonlit Glade in Hi-Res
 palette: 2E5016 5B8C2A EAF3DE
@@ -68,6 +68,8 @@ The game fills a fixed **4:3 picture (1024 × 768)** above a strip of twelve red
 | F10 | **FULLSCRN:** toggle full screen (also **⌃⌘F**) |
 | F11 | **END GAME / TITLE:** end the current run and return to the title screen |
 | F12 | **HI-RES:** switch live between **2027 Hi-Res** and **1983 BBC Micro** modes (also **G**) |
+
+\pagebreak
 
 # Controls & Game Controllers
 

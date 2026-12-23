@@ -21,7 +21,7 @@ if [[ ! -x "$BIN_PATH" ]]; then
 fi
 
 APP_NAME="Centipede.app"
-VERSION="1.4.0"
+VERSION="1.5.0"
 BUILD_NUM="5"
 
 WORK="$(mktemp -d)"
