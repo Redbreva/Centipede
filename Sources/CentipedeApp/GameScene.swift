@@ -924,27 +924,41 @@ final class GameScene {
         let ly = H * 0.68
         if isRetro {
             let g = BBCTitle.green, m = BBCTitle.magenta
+            // The block letters on their own black, so the mushrooms don't show between them.
+            TitlePanel.bbcTitle("CENTIPEDE", into: &h, cx: W / 2, cy: ly, width: logoW, maxPixel: 13 * s, scale: s)
             BBCTitle.draw("CENTIPEDE", into: &h, cx: W / 2, cy: ly, width: logoW, maxPixel: 13 * s, rows: [g, g, g, g, m, m, m, m])
         } else {
             h.sprite("dot", x: W / 2, y: ly, w: logoW * 1.4, h: logoH * 1.6, color: glow(color(0.3, 1, 0.5), 0.14))
             h.sprite("logo", x: W / 2, y: ly, w: logoW, h: logoH)
         }
-        h.text("DEFEND THE NIGHT GARDEN", x: W / 2, y: ly - (isRetro ? 62 : logoH * 0.62 + 6) * s, size: 17 * s, style: text,
-               align: .center, color: color(0.8, 0.95, 0.85), tracking: (isRetro ? 3 : 6) * s)
+        // Each line of text on its own translucent black, so the mushrooms and the centipede don't run through it.
+        let tag = "DEFEND THE NIGHT GARDEN", tagY = ly - (isRetro ? 62 : logoH * 0.62 + 6) * s, tagTracking = (isRetro ? 3 : 6) * s
+        TitlePanel.line(into: &h, cx: W / 2, y: tagY, width: h.textWidth(tag, size: 17 * s, style: text, tracking: tagTracking), size: 17 * s, scale: s, style: panel)
+        h.text(tag, x: W / 2, y: tagY, size: 17 * s, style: text, align: .center, color: color(0.8, 0.95, 0.85), tracking: tagTracking)
 
         let blink: Float = Int(time * 2) % 2 == 0 ? 1 : 0.55
-        h.glowText("PRESS SPACE OR F1 TO PLAY", x: W / 2, y: H * 0.40, size: 25 * s, style: isRetro ? .mono : .display, color: gold * blink,
+        let press = "PRESS SPACE OR F1 TO PLAY", pressStyle: FontStyle = isRetro ? .mono : .display
+        TitlePanel.line(into: &h, cx: W / 2, y: H * 0.40, width: h.textWidth(press, size: 25 * s, style: pressStyle, tracking: 3 * s), size: 25 * s, scale: s, style: panel)
+        h.glowText(press, x: W / 2, y: H * 0.40, size: 25 * s, style: pressStyle, color: gold * blink,
                    glowStrength: isRetro ? 0 : 0.3, tracking: 3 * s)
         let entries = engine.highScoreStore.entries
+        let shown = min(entries.count, 3)
+        if shown > 0 { TitlePanel.rows(into: &h, cx: W / 2, first: H * 0.31, last: H * 0.31 - Float(shown - 1) * 26 * s, width: 268 * s, scale: s, style: panel) }
         for (i, e) in entries.prefix(3).enumerated() {
             let y = H * 0.31 - Float(i) * 26 * s
             h.text("\(i + 1).", x: W / 2 - 110 * s, y: y, size: 18 * s, style: .mono, color: labelBlue)
             h.text(e.initials, x: W / 2 - 70 * s, y: y, size: 18 * s, style: .mono, color: ink)
             h.text("\(e.score)", x: W / 2 + 110 * s, y: y, size: 18 * s, style: .mono, align: .right, color: ink)
         }
-        h.text("F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING", x: W / 2, y: H * 0.07, size: 14 * s, style: text, align: .center,
+        let hint = "F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING"
+        TitlePanel.line(into: &h, cx: W / 2, y: H * 0.07, width: h.textWidth(hint, size: 14 * s, style: text, tracking: 1 * s), size: 14 * s, scale: s, style: panel)
+        h.text(hint, x: W / 2, y: H * 0.07, size: 14 * s, style: text, align: .center,
                color: grey, tracking: 1 * s)
     }
+
+    /// Behind title text: 70% black in Hi-Res; solid black in the BBC Micro picture, whose field is already
+    /// black, so mushrooms stop cleanly at the panel's edge.
+    private var panel: TitlePanel.Style { .standard(bbc: isRetro) }
 
     private func pageHeading(_ title: String, into h: inout SpriteBatch, W: Float, H: Float) {
         let s = H / 768
