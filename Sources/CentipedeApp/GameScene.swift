@@ -105,6 +105,7 @@ final class GameScene {
 
     func startGame() {
         controllerSession.clearPauseBanner()
+        input.dropStartKeys()
         engine.startNewGame()
         effects.reset()
         fade = 0
@@ -458,6 +459,7 @@ final class GameScene {
         frame.worldXform = SIMD4(c.x, c.y, 2 / viewW, 2 / viewH)
         let W = Float(viewPoints.width), H = Float(viewPoints.height)
         frame.hudXform = SIMD4(W / 2, H / 2, 2 / W, 2 / H)
+        frame.soft = isTitle && !isRetro
         frame.terrain = isRetro ? nil : backdropUniforms(cam: c, viewW: viewW, viewH: viewH)
 
         var world = SpriteBatch(atlas: atlas)
@@ -909,7 +911,7 @@ final class GameScene {
     private func drawTitle(into h: inout SpriteBatch, W: Float, H: Float) {
         let s = H / 768
         // The F5-F7 pages have a solid background of their own, so the garden doesn't show through.
-        h.rect(x: 0, y: 24 * s, w: W, h: H - 68 * s, color: page == .none ? RGBA(0, 0, 0, 0.5) : color(0.016, 0.026, 0.02))
+        h.rect(x: 0, y: 24 * s, w: W, h: H - 68 * s, color: page == .none ? RGBA(0, 0, 0, isRetro ? 0.5 : TitleBackdrop.linearFade) : color(0.016, 0.026, 0.02))
         drawScoreLine(into: &h, W: W, H: H)
         drawBottomBand(into: &h, W: W, H: H)
         switch page {

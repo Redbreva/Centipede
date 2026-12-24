@@ -1,6 +1,6 @@
 ---
 title: Centipede
-subtitle: macOS Native Edition — Version 1.6
+subtitle: macOS Native Edition — Version 1.7
 cover: ../03_creatures.png
 cover_alt: Centipede Wave 1 Moonlit Glade in Hi-Res
 palette: 2E5016 5B8C2A EAF3DE
