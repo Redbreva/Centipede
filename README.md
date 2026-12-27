@@ -1,4 +1,4 @@
-# Centipede — v1.7
+# Centipede — v1.8
 
 A standalone native macOS arcade reimagining of the classic BBC Micro and arcade coin-op **Centipede**, built in Swift with **AppKit**, **Metal**, **AVAudioEngine**, **GameController**, and **CoreHaptics** — zero external dependencies. Features Retina Metal rendering, a crisp dark obsidian-slate tile floor, sculpted 3D toadstool mushrooms, an authentic BBC Micro 8-bit picture, particle effects, haptics, and full controller support.
 
@@ -19,7 +19,8 @@ Classic *Centipede* arcade gameplay, played in a fixed 4:3 picture over a strip 
 
 | Release | What | Files |
 |---|---|---|
-| **v1.7** | Clearer title page and a clean start (this code) | `Centipede-v1.7-macOS-arm64.dmg`, `Centipede-v1.7-macOS-arm64.zip` |
+| **v1.8** | Click to start with the mouse (this code) | `Centipede-v1.8-macOS-arm64.dmg`, `Centipede-v1.8-macOS-arm64.zip` |
+| **v1.7** | Clearer title page and a clean start | `Centipede-v1.7-macOS-arm64.dmg`, `Centipede-v1.7-macOS-arm64.zip` |
 | **v1.6** | Remembered display | `Centipede-v1.6-macOS-arm64.dmg`, `Centipede-v1.6-macOS-arm64.zip` |
 | **v1.5** | Controller pause and low-battery warning | `Centipede-v1.5-macOS-arm64.dmg`, `Centipede-v1.5-macOS-arm64.zip` |
 | **v1.4** | The BBC frame and function-key strip | `Centipede-v1.4-macOS-arm64.dmg`, `Centipede-v1.4-macOS-arm64.zip` |
@@ -28,14 +29,18 @@ Classic *Centipede* arcade gameplay, played in a fixed 4:3 picture over a strip 
 | **v1.1** | Earlier release | `Centipede-v1.1-macOS-arm64.dmg`, `Centipede-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Centipede-v1.0-macOS-arm64.dmg`, `Centipede-v1.0-macOS-arm64.zip` |
 
-1. Download `Centipede-v1.7-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Centipede-v1.8-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Centipede/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Centipede** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Centipede.app` in Terminal.
 
-## What's New in v1.7
+## What's New in v1.8
+
+- **Click to start**: with MOUSE chosen on `F8`, a click on the picture now starts the game, and closes the High scores, Controls and Scoring pages. The title page says so. With KEYS or JOYSTICK, a click still does nothing.
+
+## What Was New in v1.7
 
 - **A clearer title page**: the lettering stands on dark panels, and in Hi-Res the garden behind it is darker and a little out of focus.
 - **A clean start**: the key or button that starts a game is no longer also taken as your first move or shot in it.
@@ -104,7 +109,7 @@ The game starts with the keyboard only. **F8** (on the title page or when paused
 | Fire (hold to repeat) | `Space`, `Z`, `J`, `Return` or `Ctrl` | Click and hold (or Force Click) | `✕`, `□`, `R2`, `R1` or `L2` | `A`, `X`, `RT`, `RB` or `LT` |
 | Pause | `F2`, `Esc` or `P` | | Options | Menu |
 
-Space, Return or F1 start a game; a click never does.
+Space, Return or F1 start a game. With MOUSE chosen, so does a click on the picture; with KEYS or JOYSTICK, a click never does.
 
 The function keys (press them, or click them on the strip):
 
@@ -152,13 +157,19 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Centipede/dist/`):
 
 ```zsh
-./package_release.sh 1.7
+./package_release.sh 1.8
 ```
+
+### In a browser
+
+`Web` builds the same game for a web browser, from the same source: see [Web/README.md](Web/README.md). It is not part of the
+Mac downloads, and the Mac app doesn't need it.
 
 ## Project Structure
 
 | Path | What |
 |---|---|
+| `Web/` | The browser version: its own shaders and settings; the rest is shared, in BBCGameKit |
 | `Sources/CentipedeCore/GameEngine.swift` | Grid, wyrm movement and splitting, creatures, scoring, waves, healing |
 | `Sources/CentipedeCore/GardenPalettes.swift` | The eight wave palettes |
 | `Sources/CentipedeApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the forest-floor shader |

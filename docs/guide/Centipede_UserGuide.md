@@ -1,6 +1,6 @@
 ---
 title: Centipede
-subtitle: macOS Native Edition — Version 1.7
+subtitle: macOS Native Edition — Version 1.8
 cover: ../03_creatures.png
 cover_alt: Centipede Wave 1 Moonlit Glade in Hi-Res
 palette: 2E5016 5B8C2A EAF3DE
@@ -50,7 +50,7 @@ The game fills a fixed **4:3 picture (1024 × 768)** above a strip of twelve red
 
 - **Top bar:** your **SCORE** (left), the **HIGH** score (centre), and the current **WAVE** (right).
 - **Bottom bar:** spare lanterns (left), the current wave's colour palette name (centre), and the active **CHAIN** multiplier (right).
-- **Function-key strip:** press a function key or click it directly. Blue keys are active; dimmed keys are unavailable right now. The arrow cursor always stays visible, and clicking the picture never starts a game.
+- **Function-key strip:** press a function key or click it directly. Blue keys are active; dimmed keys are unavailable right now. The arrow cursor always stays visible. Clicking the picture starts a game only when **MOUSE** is chosen with F8.
 
 ## Function Keys
 
@@ -77,7 +77,7 @@ The keyboard always works. When on the title screen or paused, press **F8** to c
 
 | Action | Keyboard | Mouse / Trackpad (F8 MOUSE) | DualSense / Xbox (F8 JOYSTICK) |
 |---|---|---|---|
-| Start | Space, Return, or F1 | — | ✕ / A |
+| Start | Space, Return, or F1 | Click the picture | ✕ / A |
 | Move (patrol zone) | Arrows or W A S D (Shift for fine moves) | Lumen follows the pointer | Left stick or D-pad |
 | Fire (hold to repeat) | Space, Z, J, Return, or Ctrl | Click and hold (or Force Click) | ✕, □, R2, R1, or L2 / A, X, RT, RB, or LT |
 | Pause / Resume | F2, Esc, or P (F1 resumes) | — | Options / Menu |
